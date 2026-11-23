@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Shorts Desk — YouTube automation workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#0B0B0C;--panel:#141416;--raised:#1B1B1E;--line:#2A2A2E;--muted:#A1A1AA;--ink:#FFFFFF;--red:#E5262B;--red-press:#B91C1F;--done:#15803D;--warn:#B45309;--radius:8px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.15;letter-spacing:-.03em}h2{font-size:20px;line-height:1.25}h3{font-size:14px}.app{max-width:1440px;margin:auto;display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:32px}.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:750;letter-spacing:-.04em}.logo{width:32px;height:32px;background:var(--red);border-radius:var(--radius);display:grid;place-items:center;color:white;font-size:14px}.brand small{display:block;font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0}.nav-label,.eyebrow,.label{color:var(--muted);font-size:14px;font-weight:650}.nav-label{margin:0 8px 8px}.navitem{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);background:var(--raised);border-radius:var(--radius);font-weight:650}.navitem span{color:var(--red)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}.side-bottom strong{color:var(--ink);display:block}.main{min-width:0}.topbar{min-height:72px;border-bottom:1px solid var(--line);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}.breadcrumb{color:var(--muted)}.breadcrumb strong{color:var(--ink)}.badge{display:inline-flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius);color:var(--muted);white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--red)}.content{padding:32px;max-width:1200px;margin:auto}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}.heading p{color:var(--muted);margin-top:8px;max-width:640px}.eyebrow{text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin-bottom:8px}.tag{color:var(--muted);border:1px solid var(--line);border-radius:var(--radius);padding:8px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"left preview" "left rest" "bots bots";gap:24px;align-items:start}.left{grid-area:left}.preview-card{grid-area:preview}.rest{grid-area:rest;display:grid;gap:16px}#botsCard{grid-area:bots}.stack{display:grid;gap:16px}.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:24px}.card-head{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-bottom:24px}.card-head p,.subtle{color:var(--muted);margin-top:8px}.count{color:var(--muted);white-space:nowrap}.progress{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:24px}.progress span{display:block;height:100%;width:0;background:var(--red);transition:width .2s}.steps{display:grid;gap:8px}.step{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:16px}.step.active{background:var(--raised);border-color:var(--red)}.step-number{flex:none;width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--radius);color:var(--muted);font-weight:700}.active .step-number,.complete .step-number{background:var(--red);border-color:var(--red);color:#fff}.step-copy{min-width:0;flex:1}.step-copy strong,.step-copy span{display:block}.step-copy span{color:var(--muted)}.step-status{color:var(--muted);white-space:nowrap}.step.active .step-status{color:var(--red)}.workspace-title{display:flex;gap:16px;align-items:center;margin-bottom:16px}.workspace-title .step-number{background:var(--red);color:#fff;border-color:var(--red)}.instruction{color:var(--muted);margin-bottom:24px}.field{display:block;margin-top:16px;font-weight:650}.field span{display:block;margin-bottom:8px}.field small{display:block;color:var(--muted);font-weight:400;margin-top:8px}input,textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius);background:#101010;color:var(--ink);padding:16px;resize:vertical}textarea{min-height:104px}input::placeholder,textarea::placeholder{color:#777}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.button{border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:var(--radius);padding:8px 16px;font-weight:650}.button.primary{background:var(--red);border-color:var(--red);color:#fff}.button.primary:active:not(:disabled){background:var(--red-press);border-color:var(--red-press)}.check{display:none;color:var(--done);font-weight:700}.bot.done .check{display:inline}.bot-status{color:var(--muted)}.bot.working .bot-status{color:var(--ink)}.bot.done .bot-status{color:var(--done)}.bot.warn .bot-status{color:var(--warn)}.eye{fill:#FFFFFF;transition:fill 160ms ease}.bot.working .eye{fill:var(--red)}.bot.done .eye{fill:var(--done)}.bot-icon svg{width:100%;height:100%;display:block;color:var(--muted)}.step-bot{display:block;color:var(--muted)}.step-bot.working{color:var(--red)}.step-bot.done{color:var(--done)}.button.danger{background:transparent;color:var(--muted)}.notice{border:1px solid var(--line);border-radius:var(--radius);padding:16px;color:var(--muted);margin-top:16px}.notice strong{color:var(--ink)}.notice.error{border-color:var(--red);color:#fff}.section-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-label span{color:var(--muted)}.preview{background:#111;border:1px solid var(--line);border-radius:var(--radius);min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}.preview-icon{width:48px;height:48px;display:grid;place-items:center;background:var(--raised);border-radius:var(--radius);font-size:20px;color:var(--red);margin-bottom:16px}.preview p{color:var(--muted);margin-top:8px}.details{display:grid;gap:16px;margin-top:24px}.detail{display:flex;justify-content:space-between;gap:16px;color:var(--muted)}.detail strong{color:var(--ink);text-align:right}.bots{display:grid;gap:16px}.bot{display:flex;gap:16px;align-items:center}.bot-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--radius);color:var(--red);font-weight:700}.bot p{color:var(--muted)}.footer{color:var(--muted);margin-top:24px}.toast{color:var(--muted);min-height:24px;margin-top:8px}a{color:var(--ink)}@media(max-width:850px){.app{display:block}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:16px;display:block}.sidebar nav,.side-bottom{display:none}.topbar{padding:16px}.content{padding:24px 16px}.layout{grid-template-columns:1fr;grid-template-areas:"left" "preview" "bots" "rest"}.heading{align-items:start}.tag{display:none}}@media(max-width:420px){.topbar{align-items:start;flex-direction:column;gap:8px}.card{padding:16px}.step{gap:8px;padding:8px}.step-status{font-size:14px}.actions .button{flex:1}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar"><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="15" r="2.2" fill="currentColor"/><circle cx="20" cy="15" r="2.2" fill="currentColor"/><path d="M12.5 20.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div>Shorts Desk<small>by Grok bots</small></div></div><nav aria-label="Workspace"><div class="nav-label">WORKSPACE</div><div class="navitem"><span>▦</span> Short workflow</div></nav><div class="side-bottom"><strong>Made for small businesses</strong>One original Short, one step at a time.</div></aside>
+<main class="main"><header class="topbar"><div class="breadcrumb">Workspace &nbsp;/&nbsp; <strong>Short workflow</strong></div><div class="badge"><span class="dot"></span> Local planning workspace</div></header>
+<div class="content"><div class="heading"><div><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>One idea. One great Short.</h1><p>Turn your business idea into a YouTube Short, step by step. Your bots have a plan. You stay in control.</p></div><div class="tag">✦ &nbsp; Made for Shorts</div></div>
+<div class="layout"><div class="stack left"><section class="card" aria-labelledby="workflow-heading"><div class="card-head"><div><h2 id="workflow-heading">Your workflow</h2><p>Four steps from first idea to a review-ready draft.</p></div><div class="count" id="progressText">0 of 4 complete</div></div><div class="progress" role="progressbar" aria-label="Workflow progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress"><span id="progressFill"></span></div><div class="steps" id="steps"></div></section>
+<section class="card" aria-labelledby="editor-title"><div class="workspace-title"><div class="step-number" id="editorNumber">01</div><div><div class="label" id="editorLabel">STEP 01 · WRITER</div><h2 id="editor-title">Write your brief</h2></div></div><p class="instruction" id="instruction"></p><div id="fields"></div><div class="notice" id="stepNote"></div><div class="actions"><button class="button" id="back" type="button">← Previous</button><button class="button primary" id="complete" type="button">Mark complete &amp; continue →</button></div><div class="toast" id="message" role="status" aria-live="polite"></div></section></div>
+<section class="card preview-card"><div class="section-label"><h2>Short preview</h2><span>9:16</span></div><div class="preview"><div class="preview-icon"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="15" r="2.2" fill="currentColor"/><circle cx="20" cy="15" r="2.2" fill="currentColor"/><path d="M12.5 20.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><strong id="previewTitle">Your idea starts here</strong><p id="previewText">Your brief will appear here as you write it.</p></div><div class="details"><div class="detail"><span>Format</span><strong>Vertical · 9:16</strong></div><div class="detail"><span>Target length</span><strong>8 seconds</strong></div><div class="detail"><span>Publishing</span><strong>Manual only</strong></div></div><div class="notice"><strong>Local mode</strong><br>The preview above shows your notes. The local title-card video below uses no AI or payment. YouTube is not connected; nothing is posted.</div></section>
+<section class="card" aria-labelledby="team-heading" id="botsCard"><div class="section-label"><div><h2 id="team-heading">Meet your bots</h2><p class="subtle" id="teamStatus" role="status">No job started. Your bots are ready when you are.</p></div><div class="count" id="teamProgress">0 of 4 done</div></div><div class="bots" id="botCards"></div></section><div class="rest"><section class="card"><h2>Generate with Grok</h2><p class="subtle">The four bots create a prompt, first frame, video and title pack from your step 1 business brief. Provider calls cost real money, including if a job fails. Review everything and upload manually.</p><p class="notice" id="aiQuote" role="status">Checking the local server…</p><div id="costRecovery" hidden><p class="notice">An xAI call has an unverified charge. Check xAI billing for the exact missing charge before continuing. Enter its cost in USD ticks (10 billion ticks = $1). Do not enter zero unless billing confirms no charge.</p><label class="field"><span>Confirmed missing cost (USD ticks)</span><input id="costTicks" type="number" min="0" step="1" inputmode="numeric"></label><button class="button" id="reconcileCost" type="button">Record confirmed cost</button></div><div class="actions"><button class="button primary" id="aiGenerate" type="button" disabled>Generate with Grok</button><button class="button" id="aiCheck" type="button" disabled>Check last job</button></div><p class="toast" id="aiStatus" role="status" aria-live="polite"></p><div id="aiOutput" hidden><label class="field"><span>Video URL (may expire)</span><input id="aiVideo" readonly></label><label class="field"><span>Generated prompt</span><textarea id="aiPrompt" readonly></textarea></label><label class="field"><span>Title pack — review before publishing</span><textarea id="aiTitles" readonly></textarea></label><p class="subtle">Copy the video URL into a new tab to review and download it. This app does not post to YouTube.</p></div></section>
+<section class="card"><h2>Make a local video</h2><p class="subtle">Create an 8-second vertical video from your brief. Optionally add your own image for a slow zoom. Runs on this device: no Grok calls, audio, or uploads.</p><label class="field"><span>First-frame image (optional)</span><input id="frameImage" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG or WebP, up to 12 MB. Use an image you have permission to use. The image is not saved; choose it again after a refresh.</small></label><div class="actions"><button class="button primary" id="generateVideo" type="button" disabled>Create video</button><button class="button" id="deleteVideo" type="button" disabled>Delete video</button></div><p class="toast" id="videoStatus" role="status" aria-live="polite">Checking for a saved video…</p><video id="videoResult" controls playsinline style="display:none;width:100%;max-height:400px;margin-top:16px" aria-label="Generated video"></video><div class="actions"><a class="button" id="downloadVideo" hidden download="shorts-desk.webm">↓ Download video</a></div></section>
+<section class="card"><h2>Your draft</h2><p class="subtle">Saved in this browser. Optional private backup lets another browser on this computer restore your notes with a recovery code. Videos are not synced.</p><div class="actions"><button class="button" id="prepare" type="button">Prepare title pack</button><button class="button" id="export" type="button">↓ Export draft</button><button class="button danger" id="reset" type="button">Reset draft</button></div><div class="toast" id="saveStatus" role="status" aria-live="polite"></div><label class="field"><span>Recovery code (keep private)</span><input id="recoveryCode" type="password" autocomplete="off" spellcheck="false"><small>Anyone with this code and access to this server can read and change the backup. Save it somewhere safe.</small></label><div class="actions"><button class="button" id="createBackup" type="button">Enable private backup</button><button class="button" id="restoreBackup" type="button">Restore backup</button></div><div class="toast" id="syncStatus" role="status" aria-live="polite"></div></section></div></div><p class="footer">Built for thoughtful creation. Review everything before sharing it on YouTube.</p></div></main></div>
+<script>
+const storageKey = 'shorts-desk-draft-v1';
+const steps = [
+ {bot:'Writer', title:'Write your brief', summary:'Tell the team about your business and idea.', instruction:'Start with the essentials. Describe your business, what you offer, and the audience you want to reach.', note:'<strong>Writer’s job:</strong> Turn your brief into an original creative direction. Use Generate with Grok to run the bots through the local server.', fields:[['business','Business and idea','e.g. A neighborhood bakery introducing its fresh morning pastries.'],['audience','Who is this for?','e.g. Local commuters looking for a quick breakfast.']]},
+ {bot:'Still', title:'Plan your first frame', summary:'Describe the image that starts your Short.', instruction:'Think about the opening image, colors, and setting. Make it original and only use assets you have permission to use.', note:'<strong>Still’s job:</strong> Create a vertical first frame from the brief when you use Generate with Grok. Your first-frame notes are saved separately and are not sent to the bots.', fields:[['frame','First-frame direction','e.g. A warm close-up of fresh pastries on a bakery counter.']]},
+ {bot:'Editor', title:'Plan the motion', summary:'Bring your first frame to life.', instruction:'Describe what happens over eight seconds, including any movement, sound, and final call to action.', note:'<strong>Editor’s job:</strong> Animate the generated first frame when you use Generate with Grok. Your motion notes are saved separately and are not sent to the bots.', fields:[['motion','Motion and audio direction','e.g. The camera glides past the pastries as the morning bell rings.'],['cta','Call to action','e.g. Stop by this morning.']]},
+ {bot:'Uploader', title:'Prepare your title pack', summary:'Get your draft ready for your review.', instruction:'Write a title, description, and optional pinned comment. Review your assets and upload manually when you are ready.', note:'<strong>Approval stays with you:</strong> Nothing here connects to YouTube or publishes automatically.', fields:[['title','YouTube title','A short, clear title'],['description','Description','Tell viewers what makes this Short worth watching.'],['comment','Pinned comment (optional)','Invite viewers to join the conversation.']]}
+];
+function decodeDraft(raw) {
+ const empty={step:0,complete:[false,false,false,false],values:{}};
+ if (raw === null) return empty;
+ const saved=JSON.parse(raw);
+ if (!saved || typeof saved!=='object' || Array.isArray(saved) || !Number.isInteger(saved.step) || saved.step<0 || saved.step>=steps.length || !Array.isArray(saved.complete) || saved.complete.length!==steps.length || saved.complete.some(value=>typeof value!=='boolean') || !saved.values || typeof saved.values!=='object' || Array.isArray(saved.values) || Object.values(saved.values).some(value=>typeof value!=='string')) throw new Error('Invalid saved draft');
+ return {step:saved.step,complete:saved.complete,values:saved.values};
+}
+function makeTitlePack(values) {
+ const business=(values.business||'').trim().replace(/\s+/g,' ');
+ if (!business) return null;
+ const audience=(values.audience||'').trim().replace(/\s+/g,' '), cta=(values.cta||'').trim().replace(/\s+/g,' ');
+ return {title:business.length>60?business.slice(0,57).trimEnd()+'…':business, description:[business,audience?'For: '+audience:'',cta,'#Shorts'].filter(Boolean).join('\n\n'), comment:cta||'What do you think?'};
+}
+let draft={step:0,complete:[false,false,false,false],values:{}}, draftStorageSafe=true;
+const $=id=>document.getElementById(id);
+try {draft=decodeDraft(localStorage.getItem(storageKey));} catch(e){draftStorageSafe=false;$('saveStatus').textContent='Saved draft could not be read. It will not be overwritten; export current notes before leaving.';}
+function save(){if(!draftStorageSafe){$('saveStatus').textContent='Saved draft could not be read and has not been overwritten. Export current notes before leaving.';return;}try{localStorage.setItem(storageKey,JSON.stringify(draft));$('saveStatus').textContent='Draft saved on this device.';}catch(e){$('saveStatus').textContent='Could not save on this device. Export your draft before leaving.';}}
+function render(){
+ $('steps').replaceChildren();
+ steps.forEach((step,i)=>{const button=document.createElement('button');button.type='button';button.className='step'+(draft.step===i?' active':'')+(draft.complete[i]?' complete':'');button.setAttribute('aria-current',draft.step===i?'step':'false');const number=document.createElement('span');number.className='step-number';number.textContent=draft.complete[i]?'✓':String(i+1).padStart(2,'0');const copy=document.createElement('span');copy.className='step-copy';const title=document.createElement('strong');title.textContent=step.title;const summary=document.createElement('span');summary.textContent=step.summary;copy.append(title,summary);const status=document.createElement('span');status.className='step-status';status.textContent=draft.complete[i]?'Done':draft.step===i?'In progress':'To do';button.append(number,copy,status);button.addEventListener('click',()=>{draft.step=i;save();render();});$('steps').append(button);});
+ const count=draft.complete.filter(Boolean).length;$('progressText').textContent=count+' of 4 complete';$('progress').setAttribute('aria-valuenow',count);$('progressFill').style.width=(count/4*100)+'%';
+ const step=steps[draft.step];$('editorNumber').textContent=String(draft.step+1).padStart(2,'0');$('editorLabel').textContent='STEP '+String(draft.step+1).padStart(2,'0')+' · '+step.bot.toUpperCase();$('editor-title').textContent=step.title;$('instruction').textContent=step.instruction;$('stepNote').innerHTML=step.note;$('fields').replaceChildren();
+ step.fields.forEach(([key,label,placeholder])=>{const wrapper=document.createElement('label');wrapper.className='field';const name=document.createElement('span');name.textContent=label;const input=document.createElement(key==='title'||key==='cta'?'input':'textarea');input.name=key;input.placeholder=placeholder;input.maxLength=key==='title'?60:2000;input.value=typeof draft.values[key]==='string'?draft.values[key]:'';input.addEventListener('input',()=>{draft.values[key]=input.value;draft.complete[draft.step]=false;save();updatePreview();const count=draft.complete.filter(Boolean).length;$('progressText').textContent=count+' of 4 complete';$('progress').setAttribute('aria-valuenow',count);$('progressFill').style.width=(count/4*100)+'%';const active=$('steps').children[draft.step];active.classList.remove('complete');active.querySelector('.step-number').textContent=String(draft.step+1).padStart(2,'0');active.querySelector('.step-status').textContent='In progress';});wrapper.append(name,input);if(key==='title'){const hint=document.createElement('small');hint.textContent='Up to 60 characters.';wrapper.append(hint);}$('fields').append(wrapper);});
+ $('back').disabled=draft.step===0;$('complete').textContent=draft.step===3?'Mark complete ✓':'Mark complete & continue →';$('message').textContent='';updatePreview();
+}
+function updatePreview(){$('previewTitle').textContent=(draft.values.title||'').trim()||'Your idea starts here';$('previewText').textContent=(draft.values.business||'').trim()||'Your brief will appear here as you write it.';}
+$('back').addEventListener('click',()=>{draft.step=Math.max(0,draft.step-1);save();render();});
+$('complete').addEventListener('click',()=>{const required=steps[draft.step].fields.filter(([key])=>key!=='comment');const missing=required.find(([key])=>!(draft.values[key]||'').trim());if(missing){$('message').textContent='Please fill in '+missing[1].toLowerCase()+' before completing this step.';$('fields').querySelector('[name="'+missing[0]+'"]')?.focus();return;}draft.complete[draft.step]=true;const finished=draft.step===3;if(!finished)draft.step++;save();render();if(finished)$('message').textContent='Title pack complete. Review your draft before sharing it manually.';});
+$('reset').addEventListener('click',()=>{if(!confirm(draftStorageSafe?'Reset this draft? All saved notes on this device will be deleted.':'Clear the current notes? The unreadable saved draft will not be deleted.'))return;draft={step:0,complete:[false,false,false,false],values:{}};save();render();$('message').textContent=draftStorageSafe?'Draft reset.':'Current notes cleared; the unreadable saved draft was not deleted.';});
+$('prepare').addEventListener('click',()=>{const pack=makeTitlePack(draft.values);if(!pack){$('saveStatus').textContent='Enter a business brief in step 1 first.';draft.step=0;render();return;}if((draft.values.title||draft.values.description||draft.values.comment)&&!confirm('Replace the existing title, description and comment with a new draft?'))return;Object.assign(draft.values,pack);draft.complete[3]=false;draft.step=3;save();render();$('message').textContent='Title pack prepared from your notes. Edit and review before sharing.';});
+$('export').addEventListener('click',()=>{const sections=steps.map((step,i)=>`${i+1}. ${step.title} (${draft.complete[i]?'complete':'in progress'})\n`+step.fields.map(([key,label])=>`${label}: ${draft.values[key]||'Not provided'}`).join('\n')).join('\n\n');const blob=new Blob(['SHORTS DESK — PLANNING DRAFT\nThis export contains notes only; nothing is published.\n\n'+sections+'\n'],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='shorts-desk-draft.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('saveStatus').textContent='Draft exported as a text file.';});
+render();
+
+// Backups are opt-in. The recovery code is kept only in this page's memory.
+let backupCode = '', backupRevision = 0, backupBusy = false;
+const syncStatus = $('syncStatus'), recoveryCode = $('recoveryCode');
+async function backupRequest(code, options = {}) {
+ const response = await fetch('/v1/draft', { ...options, headers: { ...options.headers, Authorization: 'Bearer ' + code } });
+ const result = await response.json();
+ if (!response.ok) throw new Error(result.error || 'Backup request failed');
+ return result;
+}
+function setBackupBusy(busy) { backupBusy = busy; $('createBackup').disabled = busy; $('restoreBackup').disabled = busy; }
+$('createBackup').addEventListener('click', async () => {
+ if (backupBusy) return;
+ if (!draftStorageSafe) { syncStatus.textContent = 'Unreadable local draft: export your notes before creating a backup.'; return; }
+ setBackupBusy(true);
+ try {
+  if (!backupCode) {
+   const bytes = crypto.getRandomValues(new Uint8Array(32));
+   backupCode = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+   backupRevision = 0;
+   recoveryCode.value = backupCode;
+   recoveryCode.type = 'text';
+  }
+  const snapshot = JSON.stringify(draft);
+  const result = await backupRequest(backupCode, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ draft:JSON.parse(snapshot), revision:backupRevision }) });
+  backupRevision = result.revision;
+  $('createBackup').textContent = 'Update private backup';
+  syncStatus.textContent = 'Backup saved. Copy and keep your recovery code private. Updates require this button again.' + (JSON.stringify(draft) !== snapshot ? ' Your notes changed during backup; update it again.' : '');
+ } catch (error) { syncStatus.textContent = 'Backup not saved: ' + error.message + '. Keep your code and try again; export your notes if needed.'; }
+ finally { setBackupBusy(false); }
+});
+$('restoreBackup').addEventListener('click', async () => {
+ if (backupBusy) return;
+ const code = recoveryCode.value.trim();
+ if (!/^[A-Za-z0-9_-]{43}$/.test(code)) { syncStatus.textContent = 'Enter the 43-character recovery code from your backup.'; return; }
+ if (!draftStorageSafe) { syncStatus.textContent = 'The saved draft is unreadable and will not be overwritten. Export your notes first.'; return; }
+ if (!confirm('Restore this backup and replace the notes on this device? Export current notes first if needed.')) return;
+ setBackupBusy(true);
+ try {
+  const result = await backupRequest(code);
+  const restored = decodeDraft(JSON.stringify(result.draft));
+  if (!Number.isSafeInteger(result.revision) || result.revision < 1) throw new Error('Invalid backup revision');
+  localStorage.setItem(storageKey, JSON.stringify(restored));
+  draft = restored; backupCode = code; backupRevision = result.revision;
+  $('createBackup').textContent = 'Update private backup';
+  render(); $('saveStatus').textContent = 'Draft restored and saved on this device.';
+  syncStatus.textContent = 'Backup restored. Changes stay local until you choose Update private backup.';
+ } catch (error) { syncStatus.textContent = 'Restore failed; local notes were not replaced: ' + error.message; }
+ finally { setBackupBusy(false); }
+});
+
+// The local renderer uses no network services and never posts to YouTube.
+let videoUrl = null, rendering = false, videoStorageReady = false, shownVideoSaved = false;
+const videoStatus = $('videoStatus'), video = $('videoResult'), download = $('downloadVideo');
+function openVideoDB() {
+ return new Promise((resolve, reject) => {
+  const request = indexedDB.open('shorts-desk-video-v1', 1);
+  request.onupgradeneeded = () => request.result.createObjectStore('videos');
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+ });
+}
+async function videoStore(mode, value) {
+ const db = await openVideoDB();
+ try {
+  return await new Promise((resolve, reject) => {
+   const tx = db.transaction('videos', mode === 'get' ? 'readonly' : 'readwrite');
+   const store = tx.objectStore('videos');
+   const request = mode === 'get' ? store.get('latest') : mode === 'put' ? store.put(value, 'latest') : store.delete('latest');
+   let result;
+   request.onsuccess = () => { result = request.result; };
+   tx.oncomplete = () => resolve(result);
+   tx.onerror = () => reject(tx.error);
+   tx.onabort = () => reject(tx.error || new Error('Storage transaction aborted'));
+  });
+ } finally { db.close(); }
+}
+function showVideo(blob) {
+ if (videoUrl) URL.revokeObjectURL(videoUrl);
+ videoUrl = blob ? URL.createObjectURL(blob) : null;
+ video.pause(); video.removeAttribute('src');
+ video.hidden = !blob; video.style.display = blob ? 'block' : 'none';
+ download.hidden = !blob; $('deleteVideo').disabled = !blob || rendering;
+ if (blob) { video.src = videoUrl; download.href = videoUrl; }
+ else download.removeAttribute('href');
+}
+async function restoreVideo() {
+ try {
+  const blob = await videoStore('get');
+  videoStorageReady = true;
+  if (blob instanceof Blob && blob.size) { shownVideoSaved = true; showVideo(blob); videoStatus.textContent = 'Saved video restored. Review before uploading manually.'; }
+  else videoStatus.textContent = 'Enter a business brief to start.';
+ } catch { videoStatus.textContent = 'Video storage is unavailable. You can still create and download a video in this session.'; }
+ finally { $('generateVideo').disabled = false; }
+}
+async function readFrameImage(file) {
+ if (!file) return null;
+ if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) throw new Error('Choose a JPEG, PNG or WebP image under 12 MB.');
+ const url = URL.createObjectURL(file);
+ try {
+  const image = new Image();
+  await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('Could not read the image. Choose another file.')); image.src = url; });
+  if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 40000000) throw new Error('The image is too large to use. Choose a smaller image.');
+  return image;
+ } finally { URL.revokeObjectURL(url); }
+}
+function wrapText(ctx, text, maxWidth) {
+ const words = text.split(/\s+/), lines = []; let line = '';
+ for (const word of words) {
+  const candidate = line ? line + ' ' + word : word;
+  if (line && ctx.measureText(candidate).width > maxWidth) { lines.push(line); line = word; } else line = candidate;
+ }
+ if (line) lines.push(line);
+ return lines;
+}
+$('generateVideo').addEventListener('click', async () => {
+ if (rendering) return;
+ const brief = (draft.values.business || '').trim();
+ if (!brief) { videoStatus.textContent = 'Enter a business brief in step 1 before creating a video.'; return; }
+ if (videoUrl && !confirm('Create a new video and replace the saved video on this device? Download the current video first if you want to keep it.')) return;
+ if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { videoStatus.textContent = 'This browser cannot record canvas video. Try a current browser with WebM recording support.'; return; }
+ const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type));
+ if (!mime) { videoStatus.textContent = 'WebM recording is not supported in this browser.'; return; }
+ rendering = true; $('generateVideo').disabled = true; $('deleteVideo').disabled = true;
+ videoStatus.textContent = 'Creating an 8-second video on this device…';
+ let stream, frameId;
+ try {
+  const image = await readFrameImage($('frameImage').files[0]);
+  const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = 640;
+  const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+  const title = ((draft.values.title || '').trim() || brief).slice(0, 120);
+  const cta = (draft.values.cta || '').trim().slice(0, 80);
+  function paint(elapsed) {
+   const gradient = ctx.createLinearGradient(0, 0, 360, 640);
+   gradient.addColorStop(0, '#222'); gradient.addColorStop(1, '#080808'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 360, 640);
+   if (image) {
+    const scale = Math.max(360 / image.naturalWidth, 640 / image.naturalHeight) * (1 + 0.06 * elapsed / 8000);
+    const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+    ctx.drawImage(image, (360 - width) / 2, (640 - height) / 2, width, height);
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, 360, 640);
+   }
+   ctx.fillStyle = '#ff3038'; ctx.fillRect(32, 80, Math.min(296, 296 * elapsed / 8000), 5);
+   ctx.fillStyle = '#ff3038'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('SHORTS DESK', 32, 64);
+   ctx.fillStyle = '#fff'; ctx.font = 'bold 28px sans-serif';
+   const lines = wrapText(ctx, title, 296).slice(0, 5);
+   lines.forEach((line, i) => { if(ctx.measureText(line).width > 296) ctx.fillText(line, 32, 240 + i * 38, 296); else ctx.fillText(line, 32, 240 + i * 38); });
+   ctx.fillStyle = '#ddd'; ctx.font = '18px sans-serif'; wrapText(ctx, cta, 296).slice(0, 2).forEach((line, i) => ctx.fillText(line, 32, 510 + i * 25, 296));
+  }
+  paint(0); stream = canvas.captureStream(30);
+  const chunks = [], recorder = new MediaRecorder(stream, {mimeType:mime});
+  const finished = new Promise((resolve, reject) => {
+   recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+   recorder.onerror = () => reject(new Error('Recording failed'));
+   recorder.onstop = () => resolve(new Blob(chunks, {type:mime}));
+  });
+  recorder.start(); const start = performance.now();
+  function animate(now) { paint(Math.min(now - start, 8000)); if (now - start < 8000) frameId = requestAnimationFrame(animate); }
+  frameId = requestAnimationFrame(animate);
+  await new Promise(resolve => setTimeout(resolve, 8000));
+  if (recorder.state !== 'inactive') recorder.stop();
+  const blob = await finished; if (!blob.size) throw new Error('Empty recording');
+  showVideo(blob); shownVideoSaved = false;
+  try { if (!videoStorageReady) throw new Error('Saved video could not be checked'); await videoStore('put', blob); shownVideoSaved = true; videoStatus.textContent = 'Video created and saved on this device. Review it before uploading manually.'; }
+  catch { videoStatus.textContent = 'Video created, but could not be saved safely. Download it before leaving this page.'; }
+ } catch (error) { videoStatus.textContent = (error.message && /^(Choose a JPEG|Could not read the image|The image is too large)/.test(error.message) ? error.message : 'Could not create a video in this browser.') + ' No video was uploaded.'; }
+ finally { if (frameId) cancelAnimationFrame(frameId); if (stream) stream.getTracks().forEach(track => track.stop()); rendering = false; $('generateVideo').disabled = false; $('deleteVideo').disabled = !videoUrl; }
+});
+$('deleteVideo').addEventListener('click', async () => {
+ if (rendering || !confirm(shownVideoSaved ? 'Delete the locally saved video?' : 'Discard the current unsaved video? Download it first if you want to keep it.')) return;
+ if (!shownVideoSaved) { showVideo(null); videoStatus.textContent = 'Unsaved video discarded. Any earlier saved video was not deleted.'; return; }
+ try { await videoStore('delete'); shownVideoSaved = false; showVideo(null); videoStatus.textContent = 'Video deleted from this device.'; }
+ catch { videoStatus.textContent = 'Could not delete the saved video. Check your browser storage settings.'; }
+});
+restoreVideo();
+const aiStatus = $('aiStatus'), aiGenerate = $('aiGenerate'), aiCheck = $('aiCheck');
+let lastJob = null;
+try { lastJob = localStorage.getItem('shorts-desk-job-id'); } catch {}
+aiCheck.disabled = false;
+async function refreshQuote() {
+ try {
+  const response = await fetch('/v1/quote');
+  if (!response.ok) throw new Error();
+  const quote = await response.json();
+  $('aiQuote').textContent = `Desk charge: $${(quote.cents / 100).toFixed(2)} after a video URL is returned. Local balance: $${(quote.wallet.balance / 100).toFixed(2)}. xAI bills separately; provider charges can occur even on failure. The spending threshold can be exceeded by an in-flight call.`;
+  $('costRecovery').hidden = !quote.wallet.uncertain;
+  if (quote.wallet.uncertain) $('aiQuote').textContent += ` Unverified cost for job ${quote.wallet.uncertain_job || '(older job)'}. Reconcile before generating again.`;
+  aiGenerate.disabled = !!quote.wallet.uncertain;
+ } catch { $('aiQuote').textContent = 'Local server unavailable. Start the server as described in the README to use Grok generation.'; aiGenerate.disabled = true; }
+}
+$('reconcileCost').addEventListener('click', async () => {
+ const raw = $('costTicks').value.trim(), ticks = Number(raw);
+ if (!/^\d+$/.test(raw) || !Number.isSafeInteger(ticks)) { aiStatus.textContent = 'Enter a whole number of USD ticks.'; return; }
+ if (!confirm('Have you checked xAI billing and confirmed this is the exact missing charge? This records it and allows further spending.')) return;
+ $('reconcileCost').disabled = true;
+ try {
+  const response = await fetch('/v1/cost-reconciliation', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ticks}) });
+  const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Request failed');
+  $('costTicks').value = ''; aiStatus.textContent = 'Confirmed cost recorded. Check your provider spending before starting another job.'; await refreshQuote();
+ } catch (error) { aiStatus.textContent = `Could not record cost: ${error.message}.`; }
+ finally { $('reconcileCost').disabled = false; }
+});
+const BOTS=[
+ {name:'Writer',detail:'pen',doing:'is shaping your idea',result:'Brief locked in'},
+ {name:'Still',detail:'camera',doing:'is planning your first frame',result:'First frame planned'},
+ {name:'Editor',detail:'film',doing:'is planning the motion',result:'Motion plan ready'},
+ {name:'Uploader',detail:'arrow',doing:'is preparing your title pack',result:'Title pack ready'}];
+function avatarSVG(detail){
+ const glyphs={
+  pen:'<path d="M13 22.5 16 16.5 19 22.5Z" fill="currentColor"/>',
+  camera:'<circle cx="16" cy="19.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  film:'<rect x="11.5" y="16.5" width="9" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 16.5v6.5M17.5 16.5v6.5" stroke="currentColor" stroke-width="1"/>',
+  arrow:'<path d="M16 22.5V16M13.2 18.6 16 15.8l2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'};
+ return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4.5" y="5.5" width="23" height="20.5" rx="7.5" fill="#101010" stroke="currentColor"/><circle class="eye" cx="12.5" cy="12.5" r="2.1"/><circle class="eye" cx="19.5" cy="12.5" r="2.1"/>${glyphs[detail]||''}</svg>`;}
+let serverJob=null;
+const botsWrap=document.getElementById('botCards');
+if(botsWrap){botsWrap.innerHTML=BOTS.map(b=>`<article class="bot idle"><span class="bot-icon"></span><strong>${b.name}</strong><span class="check"></span></article>`).join('');}
+const botCards=botsWrap?[...botsWrap.querySelectorAll('.bot')]:[];
+botCards.forEach((card,i)=>{const b=BOTS[i];const icon=card.querySelector('.bot-icon');
+ if(icon){icon.innerHTML=avatarSVG(b.detail);icon.setAttribute('aria-hidden','true');}
+ const status=document.createElement('p');status.className='bot-status';card.appendChild(status);});
+const ACTIVE_JOB=['queued','running','processing','pending'],OK_JOB=['completed','succeeded','done'],BAD_JOB=['failed','error'];
+function setBots(source){
+ const stepEls=document.querySelectorAll('#steps .step');
+ botCards.forEach((card,i)=>{const b=BOTS[i];card.classList.remove('working','done','warn');
+  const status=card.querySelector('.bot-status');let state='idle',text=`${b.name} is idle.`;
+  if(source==='draft'){const el=stepEls[i];
+   if(el&&el.classList.contains('complete')){state='done';text=`${b.name}: ${b.result}`;}
+   else if(el&&el.classList.contains('active')){state='working';text=`${b.name} ${b.doing}.`;}}
+  else{const s=(source.status||'').toLowerCase();
+   if(ACTIVE_JOB.includes(s)){state='working';text=`${b.name} is working on the server job.`;}
+   else if(OK_JOB.includes(s)){state='done';text=`${b.name}: ${b.result}`;}
+   else if(BAD_JOB.includes(s)){state='warn';text=`${b.name} stopped. Check the job message.`;}}
+  card.classList.add(state);if(status)status.textContent=text;
+  const copy=stepEls[i]&&stepEls[i].querySelector('.step-copy');
+  if(copy&&source==='draft'){let line=copy.querySelector('.step-bot');
+   if(!line){line=document.createElement('span');line.className='step-bot';copy.appendChild(line);}
+   line.textContent=state==='working'?`${b.name} ${b.doing}`:state==='done'?`${b.name} done — ${b.result}`:'';
+   line.classList.toggle('working',state==='working');line.classList.toggle('done',state==='done');}});
+}
+new MutationObserver(()=>{if(!serverJob)setBots('draft');}).observe($('steps'),{attributes:true,childList:true,subtree:true,attributeFilter:['class']});
+setBots('draft');
+$('teamStatus').textContent='Bots follow your saved steps here. When a Grok job runs, live server progress appears instead.';
+function showJob(job) {
+ serverJob=job;setBots(job);
+ const s=(job.status||'').toLowerCase();
+ $('teamStatus').textContent=ACTIVE_JOB.includes(s)?`Server job ${job.status}: the bots are really running it on the server. Per-bot progress is not reported by the server.`:OK_JOB.includes(s)?'Server job completed. Each bot finished its part; outputs are in Generate with Grok above.':BAD_JOB.includes(s)?`Server job failed.${job.error?' '+job.error:''}`:`Job ${job.status}.`;
+ aiStatus.textContent = `Job ${job.status}.` + (job.error ? ` ${job.error}` : '') + (Number.isSafeInteger(job.costTicks) ? ` Recorded xAI cost: ${(job.costTicks / 1e10).toFixed(6)} USD.` : '');
+ if (job.video) { $('aiOutput').hidden = false; $('aiVideo').value = job.video; $('aiPrompt').value = job.prompt || ''; $('aiTitles').value = job.titlePack || ''; }
+}
+aiGenerate.addEventListener('click', async () => {
+ const business = (draft.values.business || '').trim();
+ if (business.length < 8 || business.length > 280) { aiStatus.textContent = 'Enter a business brief of 8 to 280 characters in step 1.'; return; }
+ if (!confirm('Start a paid xAI generation? Provider calls may be billed even if the job fails.')) return;
+ const id = crypto.randomUUID();
+ try { localStorage.setItem('shorts-desk-job-id', id); } catch { aiStatus.textContent = 'Browser storage is unavailable; cannot safely track this job after a refresh.'; return; }
+ lastJob = id; aiCheck.disabled = false; aiGenerate.disabled = true; aiStatus.textContent = 'Generating; this may take several minutes. Do not start another job.';
+ try {
+  const response = await fetch('/v1/jobs', { method:'POST', headers:{'Content-Type':'application/json','Idempotency-Key':id}, body:JSON.stringify({business}) });
+  const job = await response.json();
+  if (!response.ok && !job.status) throw new Error(job.error || 'Request failed');
+  showJob(job);
+ } catch (error) { aiStatus.textContent = `Could not get the result: ${error.message}. Use Check last job before trying again.`; }
+ finally { await refreshQuote(); }
+});
+aiCheck.addEventListener('click', async () => {
+ if (!lastJob) { aiStatus.textContent = 'No job on this browser yet. Start a Grok generation to check its status here.'; return; }
+ aiCheck.disabled = true; aiStatus.textContent = 'Checking job…';
+ try { const response = await fetch('/v1/jobs/' + encodeURIComponent(lastJob)); const job = await response.json(); if (!response.ok) throw new Error(job.error || 'Request failed'); showJob(job); }
+ catch (error) { aiStatus.textContent = `Could not check job: ${error.message}.`; }
+ finally { aiCheck.disabled = false; await refreshQuote(); }
+});
+refreshQuote();
+</script>
+</body>
+</html>
