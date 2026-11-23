@@ -16,8 +16,9 @@
 <div class="content"><div class="heading"><div><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>One idea. One great Short.</h1><p>Turn your business idea into a YouTube Short, step by step. Your bots have a plan. You stay in control.</p></div><div class="tag">✦ &nbsp; Made for Shorts</div></div>
 <div class="layout"><div class="stack"><section class="card" aria-labelledby="workflow-heading"><div class="card-head"><div><h2 id="workflow-heading">Your workflow</h2><p>Four steps from first idea to a review-ready draft.</p></div><div class="count" id="progressText">0 of 4 complete</div></div><div class="progress" role="progressbar" aria-label="Workflow progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress"><span id="progressFill"></span></div><div class="steps" id="steps"></div></section>
 <section class="card" aria-labelledby="editor-title"><div class="workspace-title"><div class="step-number" id="editorNumber">01</div><div><div class="label" id="editorLabel">STEP 01 · WRITER</div><h2 id="editor-title">Write your brief</h2></div></div><p class="instruction" id="instruction"></p><div id="fields"></div><div class="notice" id="stepNote"></div><div class="actions"><button class="button" id="back" type="button">← Previous</button><button class="button primary" id="complete" type="button">Mark complete &amp; continue →</button></div><div class="toast" id="message" role="status" aria-live="polite"></div></section></div>
-<aside class="stack"><section class="card"><div class="section-label"><h2>Short preview</h2><span>9:16</span></div><div class="preview"><div class="preview-icon">▶</div><strong id="previewTitle">Your idea starts here</strong><p id="previewText">Your brief will appear here as you write it.</p></div><div class="details"><div class="detail"><span>Format</span><strong>Vertical · 9:16</strong></div><div class="detail"><span>Target length</span><strong>8 seconds</strong></div><div class="detail"><span>Publishing</span><strong>Manual only</strong></div></div><div class="notice"><strong>Planning mode</strong><br>No AI, video generation, payment or YouTube connection is active. Nothing is posted.</div></section>
+<aside class="stack"><section class="card"><div class="section-label"><h2>Short preview</h2><span>9:16</span></div><div class="preview"><div class="preview-icon">▶</div><strong id="previewTitle">Your idea starts here</strong><p id="previewText">Your brief will appear here as you write it.</p></div><div class="details"><div class="detail"><span>Format</span><strong>Vertical · 9:16</strong></div><div class="detail"><span>Target length</span><strong>8 seconds</strong></div><div class="detail"><span>Publishing</span><strong>Manual only</strong></div></div><div class="notice"><strong>Local mode</strong><br>The preview above shows your notes. The local title-card video below uses no AI or payment. YouTube is not connected; nothing is posted.</div></section>
 <section class="card"><div class="section-label"><h2>Meet your bots</h2><span>THE TEAM</span></div><div class="bots"><div class="bot"><div class="bot-icon">W</div><div><strong>Writer</strong><p>Shapes your idea</p></div></div><div class="bot"><div class="bot-icon">S</div><div><strong>Still</strong><p>Plans your first frame</p></div></div><div class="bot"><div class="bot-icon">E</div><div><strong>Editor</strong><p>Plans the motion</p></div></div><div class="bot"><div class="bot-icon">U</div><div><strong>Uploader</strong><p>Prepares your title pack</p></div></div></div></section>
+<section class="card"><h2>Make a local video</h2><p class="subtle">Create an 8-second vertical animated title card from your business brief. Runs on this device: no Grok calls, images, audio, or uploads. Your video stays here until you download or delete it.</p><div class="actions"><button class="button primary" id="generateVideo" type="button">Create video</button><button class="button" id="deleteVideo" type="button" disabled>Delete video</button></div><p class="toast" id="videoStatus" role="status" aria-live="polite">Enter a business brief to start.</p><video id="videoResult" controls playsinline style="display:none;width:100%;max-height:400px;margin-top:16px" aria-label="Generated video"></video><div class="actions"><a class="button" id="downloadVideo" hidden download="shorts-desk.webm">↓ Download video</a></div></section>
 <section class="card"><h2>Your draft</h2><p class="subtle">Saved in this browser on this device. Export a text copy when you're ready.</p><div class="actions"><button class="button" id="export" type="button">↓ Export draft</button><button class="button danger" id="reset" type="button">Reset draft</button></div><div class="toast" id="saveStatus" role="status" aria-live="polite"></div></section></aside></div><p class="footer">Built for thoughtful creation. Review everything before sharing it on YouTube.</p></div></main></div>
 <script>
 const storageKey = 'shorts-desk-draft-v1';
@@ -45,6 +46,107 @@ $('complete').addEventListener('click',()=>{const required=steps[draft.step].fie
 $('reset').addEventListener('click',()=>{if(!confirm('Reset this draft? All saved notes on this device will be deleted.'))return;draft={step:0,complete:[false,false,false,false],values:{}};save();render();$('message').textContent='Draft reset.';});
 $('export').addEventListener('click',()=>{const sections=steps.map((step,i)=>`${i+1}. ${step.title} (${draft.complete[i]?'complete':'in progress'})\n`+step.fields.map(([key,label])=>`${label}: ${draft.values[key]||'Not provided'}`).join('\n')).join('\n\n');const blob=new Blob(['SHORTS DESK — PLANNING DRAFT\nNo video generated or published.\n\n'+sections+'\n'],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='shorts-desk-draft.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('saveStatus').textContent='Draft exported as a text file.';});
 render();
+
+// The local renderer uses no network services and never posts to YouTube.
+let videoUrl = null, rendering = false;
+const videoStatus = $('videoStatus'), video = $('videoResult'), download = $('downloadVideo');
+function openVideoDB() {
+ return new Promise((resolve, reject) => {
+  const request = indexedDB.open('shorts-desk-video-v1', 1);
+  request.onupgradeneeded = () => request.result.createObjectStore('videos');
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+ });
+}
+async function videoStore(mode, value) {
+ const db = await openVideoDB();
+ try {
+  return await new Promise((resolve, reject) => {
+   const tx = db.transaction('videos', mode === 'get' ? 'readonly' : 'readwrite');
+   const store = tx.objectStore('videos');
+   const request = mode === 'get' ? store.get('latest') : mode === 'put' ? store.put(value, 'latest') : store.delete('latest');
+   let result;
+   request.onsuccess = () => { result = request.result; };
+   tx.oncomplete = () => resolve(result);
+   tx.onerror = () => reject(tx.error);
+   tx.onabort = () => reject(tx.error || new Error('Storage transaction aborted'));
+  });
+ } finally { db.close(); }
+}
+function showVideo(blob) {
+ if (videoUrl) URL.revokeObjectURL(videoUrl);
+ videoUrl = blob ? URL.createObjectURL(blob) : null;
+ video.pause(); video.removeAttribute('src');
+ video.hidden = !blob; video.style.display = blob ? 'block' : 'none';
+ download.hidden = !blob; $('deleteVideo').disabled = !blob || rendering;
+ if (blob) { video.src = videoUrl; download.href = videoUrl; }
+ else download.removeAttribute('href');
+}
+async function restoreVideo() {
+ try {
+  const blob = await videoStore('get');
+  if (blob instanceof Blob && blob.size) { showVideo(blob); videoStatus.textContent = 'Saved video restored. Review before uploading manually.'; }
+ } catch { videoStatus.textContent = 'Video storage is unavailable. You can still create and download a video in this session.'; }
+}
+function wrapText(ctx, text, maxWidth) {
+ const words = text.split(/\s+/), lines = []; let line = '';
+ for (const word of words) {
+  const candidate = line ? line + ' ' + word : word;
+  if (line && ctx.measureText(candidate).width > maxWidth) { lines.push(line); line = word; } else line = candidate;
+ }
+ if (line) lines.push(line);
+ return lines;
+}
+$('generateVideo').addEventListener('click', async () => {
+ if (rendering) return;
+ const brief = (draft.values.business || '').trim();
+ if (!brief) { videoStatus.textContent = 'Enter a business brief in step 1 before creating a video.'; return; }
+ if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { videoStatus.textContent = 'This browser cannot record canvas video. Try a current browser with WebM recording support.'; return; }
+ const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type));
+ if (!mime) { videoStatus.textContent = 'WebM recording is not supported in this browser.'; return; }
+ rendering = true; $('generateVideo').disabled = true; $('deleteVideo').disabled = true;
+ videoStatus.textContent = 'Creating an 8-second video on this device…';
+ let stream, frameId;
+ try {
+  const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = 640;
+  const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+  const title = ((draft.values.title || '').trim() || brief).slice(0, 120);
+  const cta = (draft.values.cta || '').trim().slice(0, 80);
+  function paint(elapsed) {
+   const gradient = ctx.createLinearGradient(0, 0, 360, 640);
+   gradient.addColorStop(0, '#222'); gradient.addColorStop(1, '#080808'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 360, 640);
+   ctx.fillStyle = '#ff3038'; ctx.fillRect(32, 80, Math.min(296, 296 * elapsed / 8000), 5);
+   ctx.fillStyle = '#ff3038'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('SHORTS DESK', 32, 64);
+   ctx.fillStyle = '#fff'; ctx.font = 'bold 28px sans-serif';
+   const lines = wrapText(ctx, title, 296).slice(0, 5);
+   lines.forEach((line, i) => { if(ctx.measureText(line).width > 296) ctx.fillText(line, 32, 240 + i * 38, 296); else ctx.fillText(line, 32, 240 + i * 38); });
+   ctx.fillStyle = '#ddd'; ctx.font = '18px sans-serif'; wrapText(ctx, cta, 296).slice(0, 2).forEach((line, i) => ctx.fillText(line, 32, 510 + i * 25, 296));
+  }
+  paint(0); stream = canvas.captureStream(30);
+  const chunks = [], recorder = new MediaRecorder(stream, {mimeType:mime});
+  const finished = new Promise((resolve, reject) => {
+   recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+   recorder.onerror = () => reject(new Error('Recording failed'));
+   recorder.onstop = () => resolve(new Blob(chunks, {type:mime}));
+  });
+  recorder.start(); const start = performance.now();
+  function animate(now) { paint(Math.min(now - start, 8000)); if (now - start < 8000) frameId = requestAnimationFrame(animate); }
+  frameId = requestAnimationFrame(animate);
+  await new Promise(resolve => setTimeout(resolve, 8000));
+  if (recorder.state !== 'inactive') recorder.stop();
+  const blob = await finished; if (!blob.size) throw new Error('Empty recording');
+  showVideo(blob);
+  try { await videoStore('put', blob); videoStatus.textContent = 'Video created and saved on this device. Review it before uploading manually.'; }
+  catch { videoStatus.textContent = 'Video created, but could not be saved. Download it before leaving this page.'; }
+ } catch { videoStatus.textContent = 'Could not create a video in this browser. No video was uploaded.'; }
+ finally { if (frameId) cancelAnimationFrame(frameId); if (stream) stream.getTracks().forEach(track => track.stop()); rendering = false; $('generateVideo').disabled = false; $('deleteVideo').disabled = !videoUrl; }
+});
+$('deleteVideo').addEventListener('click', async () => {
+ if (rendering || !confirm('Delete the locally saved video?')) return;
+ try { await videoStore('delete'); showVideo(null); videoStatus.textContent = 'Video deleted from this device.'; }
+ catch { videoStatus.textContent = 'Could not delete the saved video. Check your browser storage settings.'; }
+});
+restoreVideo();
 </script>
 </body>
 </html>

@@ -6,8 +6,12 @@ A step-by-step planning workspace for a small business creating an original YouT
 
 Open `index.html` in a modern browser. No installation or API key is required. Enter your brief and creative notes, mark each stage complete, and export a text draft. Drafts are saved in this browser on this device, subject to browser storage being available. Reset deletes the local draft.
 
+## Create a local video
+
+Enter a business brief in step 1, optionally add a title and call to action in the later steps, then tap **Create video**. The browser records an eight-second vertical, animated title card as a silent WebM video. Review it in the player and download it; upload is manual. The video is saved separately in browser storage, if available, and restored after refresh. **Delete video** removes it; resetting the draft does not. Storage limits, private browsing, or browser settings can prevent saving; download before leaving if warned. Recording requires canvas capture and MediaRecorder with WebM support. The local video is a simple title card, not AI-generated imagery or an animated first frame.
+
 ## What is and isn't connected
 
-This is a planning workspace, not an automated production service. The bots do not call Grok, generate images or video, charge money, or connect to YouTube. The preview shows your notes, not a generated video. Upload and publication are manual and remain under your control. The quoted code and pricing in `repo.md` are a proposal, not an installed backend or a verified current price.
+The four bots do not call Grok or generate images, audio, or AI video. There is no payment system or YouTube connection. The preview above the buttons shows notes, not the generated video. Publication remains manual and under your control. The quoted code and pricing in `repo.md` are a proposal, not an installed backend or a verified current price.
 
 A future live integration needs a secure server, real provider usage and cost accounting, spending limits, durable jobs and idempotency, failure recovery, and explicit approval before any publishing. Never put an API key in this page.
