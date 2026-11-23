@@ -35,6 +35,12 @@ export function makeServer({ store, apiKey, baseUrl, request = fetch, pause } = 
         return send(res, 200, { revision: store.putDraft(hash, JSON.stringify(d), body.revision) });
       }
       if (req.method === 'GET' && req.url === '/v1/quote') return send(res, 200, { cents: quoteCents(), models: MODELS, wallet: store.wallet(), posts: false });
+      if (req.method === 'POST' && req.url === '/v1/cost-reconciliation') {
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON required' });
+        let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 1024) return send(res, 413, { error: 'Request too large' }); }
+        let body; try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'Invalid JSON' }); }
+        return send(res, 200, { wallet: store.reconcileCost(body?.ticks) });
+      }
       if (req.method === 'GET' && /^\/v1\/jobs\/[A-Za-z0-9_-]{1,100}$/.test(req.url)) {
         const j = store.job(req.url.slice('/v1/jobs/'.length)); return j ? send(res, 200, publicJob(j)) : send(res, 404, { error: 'Not found' });
       }
@@ -49,7 +55,7 @@ export function makeServer({ store, apiKey, baseUrl, request = fetch, pause } = 
       if (brief.length < 8 || brief.length > 280) return send(res, 400, { error: 'Business description must be 8 to 280 characters' });
       const { existing } = store.start(id, brief, quoteCents());
       if (existing) return send(res, 200, publicJob(existing));
-      const bots = createBots({ apiKey, baseUrl, request, pause, beforeCall: () => store.beforeCall(), recordCost: ticks => store.recordCost(id, ticks) });
+      const bots = createBots({ apiKey, baseUrl, request, pause, beforeCall: () => store.beforeCall(id), recordCost: ticks => store.recordCost(id, ticks) });
       try {
         const prompt = await bots.writer(brief);
         const still = await bots.still(prompt);
@@ -66,6 +72,7 @@ export function makeServer({ store, apiKey, baseUrl, request = fetch, pause } = 
   });
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try { process.loadEnvFile(); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   const initial = Number(process.env.INITIAL_BALANCE_CENTS || '600');
   const cap = Number(process.env.XAI_SPEND_CAP_TICKS || '10000000000');
   if (!Number.isSafeInteger(initial) || initial < 0 || !Number.isSafeInteger(cap) || cap <= 0) throw new Error('Invalid wallet configuration');

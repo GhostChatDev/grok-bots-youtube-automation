@@ -14,7 +14,7 @@ export function openStore(path, initialCents, capTicks) {
   db.prepare('INSERT OR IGNORE INTO wallet(id,balance) VALUES(1,?)').run(initialCents);
   // An interrupted job is never replayed automatically; uncertain provider spend blocks further calls.
   db.exec("UPDATE jobs SET status='interrupted', error='Server stopped during generation; provider charges may require reconciliation.' WHERE status='running'");
-  const wallet = () => db.prepare('SELECT balance,spent,uncertain FROM wallet WHERE id=1').get();
+  const wallet = () => db.prepare('SELECT balance,spent,uncertain,uncertain_job FROM wallet WHERE id=1').get();
   const job = id => db.prepare('SELECT * FROM jobs WHERE id=?').get(id);
   const transaction = fn => { db.exec('BEGIN IMMEDIATE'); try { const value = fn(); db.exec('COMMIT'); return value; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   return {
@@ -38,15 +38,29 @@ export function openStore(path, initialCents, capTicks) {
       db.prepare("INSERT INTO jobs(id,brief,status,price) VALUES(?,?,'running',?)").run(id, brief, price);
       return { existing: null };
     }); },
-    beforeCall() { transaction(() => {
+    beforeCall(id) { transaction(() => {
+      id ??= db.prepare("SELECT id FROM jobs WHERE status='running'").get()?.id;
       const w = wallet();
       if (w.uncertain) throw new Error('Provider cost needs reconciliation');
       if (w.spent >= capTicks) throw new Error('Provider spending cap reached');
-      db.exec('UPDATE wallet SET uncertain=1 WHERE id=1');
+      if (job(id)?.status !== 'running') throw new Error('Job is not running');
+      db.prepare('UPDATE wallet SET uncertain=1,uncertain_job=? WHERE id=1').run(id);
     }); },
     recordCost(id, ticks) { transaction(() => {
-      db.prepare('UPDATE wallet SET spent=spent+?,uncertain=0 WHERE id=1').run(ticks);
+      const w = wallet();
+      if (!w.uncertain || w.uncertain_job !== id || !Number.isSafeInteger(ticks) || ticks < 0 || !Number.isSafeInteger(w.spent + ticks)) throw new Error('Invalid provider cost');
+      db.prepare('UPDATE wallet SET spent=spent+?,uncertain=0,uncertain_job=NULL WHERE id=1').run(ticks);
       db.prepare('UPDATE jobs SET cost=cost+? WHERE id=?').run(ticks, id);
+    }); },
+    reconcileCost(ticks) { return transaction(() => {
+      const w = wallet();
+      if (!w.uncertain) throw Object.assign(new Error('No uncertain provider cost'), { status: 409 });
+      if (db.prepare("SELECT 1 FROM jobs WHERE status='running'").get()) throw Object.assign(new Error('Wait for the running job to finish'), { status: 409 });
+      if (!Number.isSafeInteger(ticks) || ticks < 0 || !Number.isSafeInteger(w.spent + ticks)) throw Object.assign(new Error('Invalid cost in USD ticks'), { status: 400 });
+      db.prepare('INSERT INTO cost_reconciliations(job_id,ticks) VALUES(?,?)').run(w.uncertain_job, ticks);
+      if (w.uncertain_job) db.prepare('UPDATE jobs SET cost=cost+? WHERE id=?').run(ticks, w.uncertain_job);
+      db.prepare('UPDATE wallet SET spent=spent+?,uncertain=0,uncertain_job=NULL WHERE id=1').run(ticks);
+      return wallet();
     }); },
     success(id, result) { transaction(() => {
       const current = job(id);
