@@ -4,14 +4,15 @@ A step-by-step planning workspace for a small business creating an original YouT
 
 ## Open the workspace
 
-Requires Node.js 22 with the experimental `node:sqlite` module. From this folder, set your xAI key in your shell and start the local server:
+Requires Node.js 22.13 or newer with the experimental `node:sqlite` module. From this folder, copy the example configuration and start the local server:
 
 ```sh
-export XAI_API_KEY='YOUR_API_KEY'
-node src/server.js
+npm install
+cp .env.example .env
+npm start
 ```
 
-Open the local address printed in the terminal. Do not put your key in the page or commit it. Without a key the paid generation endpoint returns 503. The page can also be opened directly for local planning and video creation only. Drafts are saved in this browser on this device, subject to browser storage being available. Reset deletes the local draft.
+Edit `.env` locally and replace `YOUR_API_KEY` with your xAI API key. The server loads `.env`; an existing environment variable takes precedence. Do not put your key in the page or commit it. Without a key, or with the example placeholder, the paid generation endpoint returns 503. Open the local address printed in the terminal. The page can also be opened directly for local planning and video creation only. Drafts are saved in this browser on this device, subject to browser storage being available. Reset deletes the local draft.
 
 ## Create a local video
 
@@ -25,7 +26,11 @@ Enter your business brief, and optionally the audience and call to action, then 
 
 **Generate with Grok** sends the business brief to the local server. The server calls xAI for a prompt, still, title pack, and video. The result includes a video URL that may expire; review and download it promptly. The generated title pack is separate from the editable local draft. The server is for one person on the local machine, not public hosting. There is no payment integration or YouTube connection; upload remains manual.
 
-The local wallet is a simulated balance, not real money or a payment system. It starts at 600 cents on first creation; set `INITIAL_BALANCE_CENTS` before first run to change it. The database is `data/desk.sqlite` by default; `DATA_PATH` changes it. The quote is a fixed desk charge, deducted only when a video URL returns. xAI bills your provider account separately, including calls made before a failure. Provider cost is recorded in xAI's USD ticks; `XAI_SPEND_CAP_TICKS` sets a threshold, default 10000000000 ticks ($1). A call already in flight can exceed that threshold: it is not a hard cap. Interrupted or unverified provider costs block further calls; there is no in-app reconciliation yet. Back up the database and review provider billing before resetting it. Do not run the server if you cannot accept these limitations.
+The local wallet is a simulated balance, not real money or a payment system. It starts at 600 cents on first creation; set `INITIAL_BALANCE_CENTS` before first run to change it. The database is `data/desk.sqlite` by default; `DATA_PATH` changes it. The quote is a fixed desk charge, deducted only when a video URL returns. xAI bills your provider account separately, including calls made before a failure. Provider cost is recorded in xAI's USD ticks; `XAI_SPEND_CAP_TICKS` sets a threshold, default 10000000000 ticks ($1). A call already in flight can exceed that threshold: it is not a hard cap. Do not run the server if you cannot accept these limitations.
+
+### Recover an uncertain provider charge
+
+An interrupted or unverified provider call blocks further generation. Check xAI's billing records for the affected call and determine the **missing** charge, excluding costs already recorded by the app. In the recovery section, enter that confirmed charge as a whole number of USD ticks (10 billion ticks = $1) and select **Record confirmed cost**. Confirm only after checking the provider: entering an incorrect amount understates or overstates spending, and recording zero without verification can bypass the threshold. If billing is not yet available or you cannot determine the charge, leave generation blocked until you can verify it. The recorded amount is added to the job and spending total; reconciliation cannot be repeated for the same uncertainty. Back up the database before making changes.
 
 ## Tests and storage limits
 
