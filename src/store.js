@@ -8,7 +8,9 @@ export function openStore(path, initialCents, capTicks) {
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
     CREATE TABLE IF NOT EXISTS wallet (id INTEGER PRIMARY KEY CHECK(id=1), balance INTEGER NOT NULL, spent INTEGER NOT NULL DEFAULT 0, uncertain INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, brief TEXT NOT NULL, status TEXT NOT NULL, price INTEGER NOT NULL, cost INTEGER NOT NULL DEFAULT 0, result TEXT, error TEXT);
-    CREATE TABLE IF NOT EXISTS draft_backups (token_hash TEXT PRIMARY KEY, data TEXT NOT NULL, revision INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS draft_backups (token_hash TEXT PRIMARY KEY, data TEXT NOT NULL, revision INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS cost_reconciliations (id INTEGER PRIMARY KEY, job_id TEXT, ticks INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
+  if (!db.prepare('PRAGMA table_info(wallet)').all().some(column => column.name === 'uncertain_job')) db.exec('ALTER TABLE wallet ADD COLUMN uncertain_job TEXT');
   db.prepare('INSERT OR IGNORE INTO wallet(id,balance) VALUES(1,?)').run(initialCents);
   // An interrupted job is never replayed automatically; uncertain provider spend blocks further calls.
   db.exec("UPDATE jobs SET status='interrupted', error='Server stopped during generation; provider charges may require reconciliation.' WHERE status='running'");
