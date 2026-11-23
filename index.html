@@ -274,11 +274,12 @@ function avatarSVG(detail){
   arrow:'<path d="M16 22.5V16M13.2 18.6 16 15.8l2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'};
  return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4.5" y="5.5" width="23" height="20.5" rx="7.5" fill="#101010" stroke="currentColor"/><circle class="eye" cx="12.5" cy="12.5" r="2.1"/><circle class="eye" cx="19.5" cy="12.5" r="2.1"/>${glyphs[detail]||''}</svg>`;}
 let serverJob=null;
-const botCards=[...document.querySelectorAll('.bots .bot')].slice(0,4);
+const botsWrap=document.getElementById('botCards');
+if(botsWrap){botsWrap.innerHTML=BOTS.map(b=>`<article class="bot idle"><span class="bot-icon"></span><strong>${b.name}</strong><span class="check"></span></article>`).join('');}
+const botCards=botsWrap?[...botsWrap.querySelectorAll('.bot')]:[];
 botCards.forEach((card,i)=>{const b=BOTS[i];const icon=card.querySelector('.bot-icon');
  if(icon){icon.innerHTML=avatarSVG(b.detail);icon.setAttribute('aria-hidden','true');}
- const status=document.createElement('p');status.className='bot-status';card.appendChild(status);
- const name=card.querySelector('strong');if(name){const c=document.createElement('span');c.className='check';c.textContent=' ✓';name.appendChild(c);}});
+ const status=document.createElement('p');status.className='bot-status';card.appendChild(status););
 const ACTIVE_JOB=['queued','running','processing','pending'],OK_JOB=['completed','succeeded','done'],BAD_JOB=['failed','error'];
 function setBots(source){
  const stepEls=document.querySelectorAll('#steps .step');
