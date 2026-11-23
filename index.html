@@ -102,6 +102,7 @@ $('generateVideo').addEventListener('click', async () => {
  if (rendering) return;
  const brief = (draft.values.business || '').trim();
  if (!brief) { videoStatus.textContent = 'Enter a business brief in step 1 before creating a video.'; return; }
+ if (videoUrl && !confirm('Create a new video and replace the saved video on this device? Download the current video first if you want to keep it.')) return;
  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { videoStatus.textContent = 'This browser cannot record canvas video. Try a current browser with WebM recording support.'; return; }
  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type));
  if (!mime) { videoStatus.textContent = 'WebM recording is not supported in this browser.'; return; }
