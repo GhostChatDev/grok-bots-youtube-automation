@@ -1,0 +1,9 @@
+# Local job database and provider credentials
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+!.env.example
+node_modules/
