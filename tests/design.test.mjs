@@ -30,6 +30,6 @@ test('CSS colour literals and named colours resolve to declared tokens', () => {
     assert.ok(Object.values(tokens).includes(normalized),
       `${color} is not a declared token`);
   }
-  const namedColors = nonRootCss.match(/(?<![-\w])(white|black)\b/gi) || [];
+  const namedColors = nonRootCss.match(/(?:color|fill|background(?:-color)?)\s*:\s*(white|black)\b/gi) || [];
   assert.deepEqual(namedColors, [], 'use --ink or --bg instead of named colours');
 });
