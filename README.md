@@ -4,7 +4,14 @@ A step-by-step planning workspace for a small business creating an original YouT
 
 ## Open the workspace
 
-Open `index.html` in a modern browser. No installation or API key is required. Enter your brief and creative notes, mark each stage complete, and export a text draft. Drafts are saved in this browser on this device, subject to browser storage being available. Reset deletes the local draft.
+Requires Node.js 22 with the experimental `node:sqlite` module. From this folder, set your xAI key in your shell and start the local server:
+
+```sh
+export XAI_API_KEY='YOUR_API_KEY'
+node src/server.js
+```
+
+Open the local address printed in the terminal. Do not put your key in the page or commit it. Without a key the paid generation endpoint returns 503. The page can also be opened directly for local planning and video creation only. Drafts are saved in this browser on this device, subject to browser storage being available. Reset deletes the local draft.
 
 ## Create a local video
 
@@ -16,9 +23,9 @@ Enter your business brief, and optionally the audience and call to action, then 
 
 ## What is and isn't connected
 
-The four bots do not call Grok or generate images, audio, or AI video. There is no payment system or YouTube connection. The preview above the buttons shows notes, not the generated video. Publication remains manual and under your control. The quoted code and pricing in `repo.md` are a proposal, not an installed backend or a verified current price.
+**Generate with Grok** sends the business brief to the local server. The server calls xAI for a prompt, still, title pack, and video. The result includes a video URL that may expire; review and download it promptly. The generated title pack is separate from the editable local draft. The server is for one person on the local machine, not public hosting. There is no payment integration or YouTube connection; upload remains manual.
 
-A future live integration needs a secure server, real provider usage and cost accounting, spending limits, durable jobs and idempotency, failure recovery, and explicit approval before any publishing. Never put an API key in this page.
+The local wallet is a simulated balance, not real money or a payment system. It starts at 600 cents on first creation; set `INITIAL_BALANCE_CENTS` before first run to change it. The database is `data/desk.sqlite` by default; `DATA_PATH` changes it. The quote is a fixed desk charge, deducted only when a video URL returns. xAI bills your provider account separately, including calls made before a failure. Provider cost is recorded in xAI's USD ticks; `XAI_SPEND_CAP_TICKS` sets a threshold, default 10000000000 ticks ($1). A call already in flight can exceed that threshold: it is not a hard cap. Interrupted or unverified provider costs block further calls; there is no in-app reconciliation yet. Back up the database and review provider billing before resetting it. Do not run the server if you cannot accept these limitations.
 
 ## Tests and storage limits
 
