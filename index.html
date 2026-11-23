@@ -279,7 +279,7 @@ if(botsWrap){botsWrap.innerHTML=BOTS.map(b=>`<article class="bot idle"><span cla
 const botCards=botsWrap?[...botsWrap.querySelectorAll('.bot')]:[];
 botCards.forEach((card,i)=>{const b=BOTS[i];const icon=card.querySelector('.bot-icon');
  if(icon){icon.innerHTML=avatarSVG(b.detail);icon.setAttribute('aria-hidden','true');}
- const status=document.createElement('p');status.className='bot-status';card.appendChild(status););
+ const status=document.createElement('p');status.className='bot-status';card.appendChild(status);});
 const ACTIVE_JOB=['queued','running','processing','pending'],OK_JOB=['completed','succeeded','done'],BAD_JOB=['failed','error'];
 function setBots(source){
  const stepEls=document.querySelectorAll('#steps .step');
