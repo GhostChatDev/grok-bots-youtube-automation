@@ -18,12 +18,13 @@
 <section class="card" aria-labelledby="editor-title"><div class="workspace-title"><div class="step-number" id="editorNumber">01</div><div><div class="label" id="editorLabel">STEP 01 · WRITER</div><h2 id="editor-title">Write your brief</h2></div></div><p class="instruction" id="instruction"></p><div id="fields"></div><div class="notice" id="stepNote"></div><div class="actions"><button class="button" id="back" type="button">← Previous</button><button class="button primary" id="complete" type="button">Mark complete &amp; continue →</button></div><div class="toast" id="message" role="status" aria-live="polite"></div></section></div>
 <aside class="stack"><section class="card"><div class="section-label"><h2>Short preview</h2><span>9:16</span></div><div class="preview"><div class="preview-icon">▶</div><strong id="previewTitle">Your idea starts here</strong><p id="previewText">Your brief will appear here as you write it.</p></div><div class="details"><div class="detail"><span>Format</span><strong>Vertical · 9:16</strong></div><div class="detail"><span>Target length</span><strong>8 seconds</strong></div><div class="detail"><span>Publishing</span><strong>Manual only</strong></div></div><div class="notice"><strong>Local mode</strong><br>The preview above shows your notes. The local title-card video below uses no AI or payment. YouTube is not connected; nothing is posted.</div></section>
 <section class="card"><div class="section-label"><h2>Meet your bots</h2><span>THE TEAM</span></div><div class="bots"><div class="bot"><div class="bot-icon">W</div><div><strong>Writer</strong><p>Shapes your idea</p></div></div><div class="bot"><div class="bot-icon">S</div><div><strong>Still</strong><p>Plans your first frame</p></div></div><div class="bot"><div class="bot-icon">E</div><div><strong>Editor</strong><p>Plans the motion</p></div></div><div class="bot"><div class="bot-icon">U</div><div><strong>Uploader</strong><p>Prepares your title pack</p></div></div></div></section>
+<section class="card"><h2>Generate with Grok</h2><p class="subtle">The four bots create a prompt, first frame, video and title pack from your step 1 business brief. Provider calls cost real money, including if a job fails. Review everything and upload manually.</p><p class="notice" id="aiQuote" role="status">Checking the local server…</p><div class="actions"><button class="button primary" id="aiGenerate" type="button" disabled>Generate with Grok</button><button class="button" id="aiCheck" type="button" disabled>Check last job</button></div><p class="toast" id="aiStatus" role="status" aria-live="polite"></p><div id="aiOutput" hidden><label class="field"><span>Video URL (may expire)</span><input id="aiVideo" readonly></label><label class="field"><span>Generated prompt</span><textarea id="aiPrompt" readonly></textarea></label><label class="field"><span>Title pack — review before publishing</span><textarea id="aiTitles" readonly></textarea></label><p class="subtle">Copy the video URL into a new tab to review and download it. This app does not post to YouTube.</p></div></section>
 <section class="card"><h2>Make a local video</h2><p class="subtle">Create an 8-second vertical video from your brief. Optionally add your own image for a slow zoom. Runs on this device: no Grok calls, audio, or uploads.</p><label class="field"><span>First-frame image (optional)</span><input id="frameImage" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG or WebP, up to 12 MB. Use an image you have permission to use. The image is not saved; choose it again after a refresh.</small></label><div class="actions"><button class="button primary" id="generateVideo" type="button" disabled>Create video</button><button class="button" id="deleteVideo" type="button" disabled>Delete video</button></div><p class="toast" id="videoStatus" role="status" aria-live="polite">Checking for a saved video…</p><video id="videoResult" controls playsinline style="display:none;width:100%;max-height:400px;margin-top:16px" aria-label="Generated video"></video><div class="actions"><a class="button" id="downloadVideo" hidden download="shorts-desk.webm">↓ Download video</a></div></section>
 <section class="card"><h2>Your draft</h2><p class="subtle">Saved in this browser on this device. Export a text copy when you're ready.</p><div class="actions"><button class="button" id="prepare" type="button">Prepare title pack</button><button class="button" id="export" type="button">↓ Export draft</button><button class="button danger" id="reset" type="button">Reset draft</button></div><div class="toast" id="saveStatus" role="status" aria-live="polite"></div></section></aside></div><p class="footer">Built for thoughtful creation. Review everything before sharing it on YouTube.</p></div></main></div>
 <script>
 const storageKey = 'shorts-desk-draft-v1';
 const steps = [
- {bot:'Writer', title:'Write your brief', summary:'Tell the team about your business and idea.', instruction:'Start with the essentials. Describe your business, what you offer, and the audience you want to reach.', note:'<strong>Writer’s job:</strong> Turn your brief into an original creative direction. Write your own notes below; the bot is not connected yet.', fields:[['business','Business and idea','e.g. A neighborhood bakery introducing its fresh morning pastries.'],['audience','Who is this for?','e.g. Local commuters looking for a quick breakfast.']]},
+ {bot:'Writer', title:'Write your brief', summary:'Tell the team about your business and idea.', instruction:'Start with the essentials. Describe your business, what you offer, and the audience you want to reach.', note:'<strong>Writer’s job:</strong> Turn your brief into an original creative direction. Use Generate with Grok to run the bots through the local server.', fields:[['business','Business and idea','e.g. A neighborhood bakery introducing its fresh morning pastries.'],['audience','Who is this for?','e.g. Local commuters looking for a quick breakfast.']]},
  {bot:'Still', title:'Plan your first frame', summary:'Describe the image that starts your Short.', instruction:'Think about the opening image, colors, and setting. Make it original and only use assets you have permission to use.', note:'<strong>Still’s job:</strong> Create a vertical first frame from the brief. This workspace saves your plan; it does not generate an image.', fields:[['frame','First-frame direction','e.g. A warm close-up of fresh pastries on a bakery counter.']]},
  {bot:'Editor', title:'Plan the motion', summary:'Bring your first frame to life.', instruction:'Describe what happens over eight seconds, including any movement, sound, and final call to action.', note:'<strong>Editor’s job:</strong> Animate the first frame into a Short. Video generation is not connected in this workspace.', fields:[['motion','Motion and audio direction','e.g. The camera glides past the pastries as the morning bell rings.'],['cta','Call to action','e.g. Stop by this morning.']]},
  {bot:'Uploader', title:'Prepare your title pack', summary:'Get your draft ready for your review.', instruction:'Write a title, description, and optional pinned comment. Review your assets and upload manually when you are ready.', note:'<strong>Approval stays with you:</strong> Nothing here connects to YouTube or publishes automatically.', fields:[['title','YouTube title','A short, clear title'],['description','Description','Tell viewers what makes this Short worth watching.'],['comment','Pinned comment (optional)','Invite viewers to join the conversation.']]}
@@ -184,6 +185,46 @@ $('deleteVideo').addEventListener('click', async () => {
  catch { videoStatus.textContent = 'Could not delete the saved video. Check your browser storage settings.'; }
 });
 restoreVideo();
+const aiStatus = $('aiStatus'), aiGenerate = $('aiGenerate'), aiCheck = $('aiCheck');
+let lastJob = null;
+try { lastJob = localStorage.getItem('shorts-desk-job-id'); } catch {}
+aiCheck.disabled = !lastJob;
+async function refreshQuote() {
+ try {
+  const response = await fetch('/v1/quote');
+  if (!response.ok) throw new Error();
+  const quote = await response.json();
+  $('aiQuote').textContent = `Desk charge: $${(quote.cents / 100).toFixed(2)} after a video URL is returned. Local balance: $${(quote.wallet.balance / 100).toFixed(2)}. xAI bills separately; provider charges can occur even on failure. The spending threshold can be exceeded by an in-flight call.`;
+  aiGenerate.disabled = false;
+ } catch { $('aiQuote').textContent = 'Local server unavailable. Start the server as described in the README to use Grok generation.'; aiGenerate.disabled = true; }
+}
+function showJob(job) {
+ aiStatus.textContent = `Job ${job.status}.` + (job.error ? ` ${job.error}` : '') + (Number.isSafeInteger(job.costTicks) ? ` Recorded xAI cost: ${(job.costTicks / 1e10).toFixed(6)} USD.` : '');
+ if (job.video) { $('aiOutput').hidden = false; $('aiVideo').value = job.video; $('aiPrompt').value = job.prompt || ''; $('aiTitles').value = job.titlePack || ''; }
+}
+aiGenerate.addEventListener('click', async () => {
+ const business = (draft.values.business || '').trim();
+ if (business.length < 8 || business.length > 280) { aiStatus.textContent = 'Enter a business brief of 8 to 280 characters in step 1.'; return; }
+ if (!confirm('Start a paid xAI generation? Provider calls may be billed even if the job fails.')) return;
+ const id = crypto.randomUUID();
+ try { localStorage.setItem('shorts-desk-job-id', id); } catch { aiStatus.textContent = 'Browser storage is unavailable; cannot safely track this job after a refresh.'; return; }
+ lastJob = id; aiCheck.disabled = false; aiGenerate.disabled = true; aiStatus.textContent = 'Generating; this may take several minutes. Do not start another job.';
+ try {
+  const response = await fetch('/v1/jobs', { method:'POST', headers:{'Content-Type':'application/json','Idempotency-Key':id}, body:JSON.stringify({business}) });
+  const job = await response.json();
+  if (!response.ok && !job.status) throw new Error(job.error || 'Request failed');
+  showJob(job);
+ } catch (error) { aiStatus.textContent = `Could not get the result: ${error.message}. Use Check last job before trying again.`; }
+ finally { await refreshQuote(); }
+});
+aiCheck.addEventListener('click', async () => {
+ if (!lastJob) return;
+ aiCheck.disabled = true; aiStatus.textContent = 'Checking job…';
+ try { const response = await fetch('/v1/jobs/' + encodeURIComponent(lastJob)); const job = await response.json(); if (!response.ok) throw new Error(job.error || 'Request failed'); showJob(job); }
+ catch (error) { aiStatus.textContent = `Could not check job: ${error.message}.`; }
+ finally { aiCheck.disabled = false; await refreshQuote(); }
+});
+refreshQuote();
 </script>
 </body>
 </html>
