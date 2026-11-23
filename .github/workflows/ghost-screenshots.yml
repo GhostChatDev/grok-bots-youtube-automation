@@ -382,11 +382,33 @@ jobs:
           if [ "$code" != 0 ]; then echo "FAIL: the app's own tests fail (\"$run\", exit $code). Fix the code or the test, whichever is wrong; a test is never deleted or skipped to get green. $off"; exit 1; fi
           if grep -qE '^(#|ℹ) tests 0$|No tests? (files? )?found' "$RUNNER_TEMP/app-tests.log"; then echo "FAIL: \"$run\" ran no tests: the test script finds no test files. Write the tests the task asks for, or fix the script's path."; exit 1; fi
           echo "App tests: passed."
+      # Keep the browser and its system packages between checks of this repository: the first check downloads them,
+      # later commits reuse them (the download alone took 20 s to over 100 s each time).
+      - name: Reuse the browser from earlier checks
+        id: browser-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ghost-apt
+          key: ghost-browser-${{ runner.os }}-playwright-1.58.2
       - name: Install a real browser
         run: |
+          mkdir -p "$HOME/.cache/ghost-apt/partial"
+          printf 'Dir::Cache::Archives "%s/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/ghost-apt" | sudo tee /etc/apt/apt.conf.d/99ghost-cache >/dev/null
           mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
           npm init -y >/dev/null && npm install playwright@1.58.2
           npx playwright install --with-deps chromium
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/ghost-apt" || true
+          sudo rm -f "$HOME/.cache/ghost-apt/lock" || true
+      - name: Keep the browser for the next check
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ghost-apt
+          key: ghost-browser-${{ runner.os }}-playwright-1.58.2
       - name: Photograph the app
         run: |
           cat > "$RUNNER_TEMP/shots/shots.mjs" <<'GHOST_SHOTS'
@@ -430,6 +452,8 @@ jobs:
             const dead = report.clicks.filter((c) => c.result === "does nothing").map((c) => "'" + c.label + "'");
             if (dead.length) fails.push((dead.length === 1 ? "this button does nothing when pressed: " : "these buttons do nothing when pressed: ") + dead.join(", ") + ". Make each one work (open, switch, add, filter...) or remove it");
             for (const c of report.clicks.filter((c) => c.result === "can't tell")) console.log("WARN: the button '" + c.label + "' changed nothing on the page (it may copy, download, share or print): make sure it does what its label says");
+            // A game's canvas that animates by itself hides whether a press changed it: reported, never failed.
+            for (const c of report.clicks.filter((c) => c.result === "moves by itself")) console.log("WARN: the button '" + c.label + "' changed nothing outside the game's picture, and the picture moves by itself, so the check can't tell whether it worked: make sure it does what its label says on the first screen");
             // The refresh test: something the user added must still be there in a new browser.
             if (report.refresh?.result === "lost") fails.push("something added in the app ('" + report.refresh.word + "', typed into the first text box) is gone after reopening the app in a new browser" + (report.refresh.server ? " with the server restarted (data kept only in the server's memory is lost: save it in the database)" : "") + ": save what people add (localStorage, IndexedDB or the app's database) and load it on start");
             if (report.refresh) console.log("REFRESH (this device remembers): " + report.refresh.result);
@@ -824,7 +848,7 @@ jobs:
                       // What a person would see change: the visible text (a number moves, a panel opens), how many
                       // things are visible (a menu or dialog appears), the address, or which option is picked (a category
                       // or tab that becomes the selected one only moves a highlight and a tick). A style that only flickers doesn't count.
-                      const sig = () => page.evaluate(() => {
+                      const SIG = () => {
                         let shown = 0;
                         let picked = "";
                         let i = 0;
@@ -838,7 +862,34 @@ jobs:
                           if (chosen || on.replace(/,/g, "")) picked += i + ":" + on + (chosen ? "+" : "") + ";";
                         }
                         return location.href + "|" + shown + "|" + picked + "|" + document.body.innerText;
-                      });
+                      };
+                      const sig = () => page.evaluate(SIG);
+                      // A game draws on a canvas: a press that turns the snake or starts the level changes only pixels,
+                      // which the page's text never shows (a snake game's working arrows were called dead). So the canvas
+                      // area is photographed too: before, after a wait with no press, and after the press. A canvas that
+                      // stays still until pressed and then changes did something; one that moves by itself (an animated
+                      // game) can't prove the press either way, so that is reported, not failed.
+                      const drawn = () => page.evaluate(() => {
+                        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+                        for (const c of document.querySelectorAll("canvas")) {
+                          const r = c.getBoundingClientRect();
+                          if (r.width < 12 || r.height < 12 || getComputedStyle(c).visibility === "hidden") continue;
+                          x0 = Math.min(x0, Math.max(0, r.left)); y0 = Math.min(y0, Math.max(0, r.top));
+                          x1 = Math.max(x1, Math.min(window.innerWidth, r.right)); y1 = Math.max(y1, Math.min(window.innerHeight, r.bottom));
+                        }
+                        return x1 - x0 >= 12 && y1 - y0 >= 12 ? { x: Math.floor(x0), y: Math.floor(y0), width: Math.floor(x1 - x0), height: Math.floor(y1 - y0) } : null;
+                      }).catch(() => null);
+                      const area = await drawn();
+                      const pic = async () => area ? (await page.screenshot({ clip: area, type: "png" }).catch(() => null)) : null;
+                      const same = (a, b) => Boolean(a && b && a.equals(b));
+                      let still = false;
+                      let before0 = null;
+                      if (area) {
+                        const p0 = await pic();
+                        await page.waitForTimeout(WAIT * 700);
+                        before0 = await pic();
+                        still = same(p0, before0);
+                      }
                       const before = await sig();
                       let dialog = false;
                       page.once("dialog", (d) => { dialog = true; d.dismiss().catch(() => {}); });
@@ -851,7 +902,39 @@ jobs:
                       await page.waitForTimeout(WAIT * 700);
                       const after = await sig().catch(() => "navigated");
                       const unseen = /copy|download|share|print|export|save as|install/i.test(label);
-                      report.clicks.push({ label, result: dialog || after !== before ? "works" : found.asking.includes(label) ? "asks for a field first" : unseen ? "can't tell" : "does nothing" });
+                      const afterPic = area && after === before ? await pic() : null;
+                      const redrawn = Boolean(area && still && afterPic && !same(before0, afterPic));
+                      const moving = Boolean(area && !still);
+                      let verdict = dialog || after !== before || redrawn ? "works" : found.asking.includes(label) ? "asks for a field first" : unseen ? "can't tell" : moving ? "moves by itself" : "does nothing";
+                      // A button that answers only a finger (touchstart: a game's on-screen pad) seems dead to a mouse click.
+                      // Before it is called dead, the page is opened once more as a touch screen and the button tapped: a tap
+                      // that changes the page (or a still game picture) counts. Errors on that page aren't counted, so this can
+                      // only clear a button, never fail one.
+                      if (verdict === "does nothing") {
+                        const tc = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: "block" }).catch(() => null);
+                        if (tc) {
+                          try {
+                            const tp = await tc.newPage();
+                            await tp.goto(url, { waitUntil: "load", timeout: 20000 });
+                            await tp.waitForTimeout(WAIT * 500);
+                            const tpic = async () => area ? (await tp.screenshot({ clip: area, type: "png" }).catch(() => null)) : null;
+                            const t0 = await tpic();
+                            const tBefore = await tp.evaluate(SIG);
+                            const tt = tp.getByRole("button", { name: label, exact: true }).first();
+                            if (await tt.count()) await tt.tap({ timeout: 3000 });
+                            else await tp.getByText(label, { exact: true }).first().tap({ timeout: 3000 });
+                            await tp.waitForTimeout(WAIT * 700);
+                            const tAfter = await tp.evaluate(SIG).catch(() => "navigated");
+                            const t1 = tAfter === tBefore ? await tpic() : null;
+                            if (tAfter !== tBefore || (area && still && !same(t0, t1) && t0 && t1)) verdict = "works";
+                          } catch (e) {
+                            // a tap that couldn't be made leaves the mouse click's verdict
+                          } finally {
+                            await tc.close().catch(() => {});
+                          }
+                        }
+                      }
+                      report.clicks.push({ label, result: verdict });
                     } catch (e) {
                       report.clicks.push({ label, result: "could not be pressed" });
                     }
