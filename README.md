@@ -10,6 +10,10 @@ Open `index.html` in a modern browser. No installation or API key is required. E
 
 Enter a business brief in step 1, optionally add a title and call to action in the later steps, then tap **Create video**. The browser records an eight-second vertical, animated title card as a silent WebM video. Review it in the player and download it; upload is manual. The video is saved separately in browser storage, if available, and restored after refresh. **Delete video** removes it; resetting the draft does not. Storage limits, private browsing, or browser settings can prevent saving; download before leaving if warned. Recording requires canvas capture and MediaRecorder with WebM support. The local video is a simple title card, not AI-generated imagery or an animated first frame.
 
+## Prepare a title pack
+
+Enter your business brief, and optionally the audience and call to action, then tap **Prepare title pack** under Your draft. The app assembles a title, description and comment from your notes, opens step 4 and saves the editable draft locally. It asks before replacing an existing title pack. This is a simple template, not an AI-generated recommendation; review the text before using it.
+
 ## What is and isn't connected
 
 The four bots do not call Grok or generate images, audio, or AI video. There is no payment system or YouTube connection. The preview above the buttons shows notes, not the generated video. Publication remains manual and under your control. The quoted code and pricing in `repo.md` are a proposal, not an installed backend or a verified current price.
