@@ -78,5 +78,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!Number.isSafeInteger(initial) || initial < 0 || !Number.isSafeInteger(cap) || cap <= 0) throw new Error('Invalid wallet configuration');
   const store = openStore(process.env.DATA_PATH || 'data/desk.sqlite', initial, cap);
   const port = Number(process.env.PORT || 8787);
-  makeServer({ store, apiKey: process.env.XAI_API_KEY, baseUrl: process.env.XAI_BASE_URL }).listen(port, '127.0.0.1', () => console.log(`Shorts Desk listening on http://127.0.0.1:${port}`));
+  const apiKey = process.env.XAI_API_KEY === 'YOUR_API_KEY' ? '' : process.env.XAI_API_KEY;
+  makeServer({ store, apiKey, baseUrl: process.env.XAI_BASE_URL }).listen(port, '127.0.0.1', () => console.log(`Shorts Desk listening on http://127.0.0.1:${port}`));
 }
