@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { createBots } from './bots.js';
 import { openStore } from './store.js';
 import { MODELS, quoteCents } from './rates.js';
@@ -18,6 +19,21 @@ export function makeServer({ store, apiKey, baseUrl, request = fetch, pause } = 
       const origin = req.headers.origin;
       if (origin && origin !== `http://${host}`) return send(res, 403, { error: 'Origin not allowed' });
       if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(await readFile(indexPath)); }
+      if (req.url === '/v1/draft' && (req.method === 'GET' || req.method === 'PUT')) {
+        const token = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+        if (!token) return send(res, 401, { error: 'Recovery code required' });
+        const hash = createHash('sha256').update(token).digest('hex');
+        if (req.method === 'GET') {
+          const saved = store.getDraft(hash);
+          return saved ? send(res, 200, { draft: JSON.parse(saved.data), revision: saved.revision }) : send(res, 404, { error: 'No backup for this recovery code' });
+        }
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON required' });
+        let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 32768) return send(res, 413, { error: 'Draft too large' }); }
+        let body; try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'Invalid JSON' }); }
+        const d = body?.draft;
+        if (!Number.isSafeInteger(body?.revision) || body.revision < 0 || !d || !Number.isInteger(d.step) || d.step < 0 || d.step > 3 || !Array.isArray(d.complete) || d.complete.length !== 4 || d.complete.some(x => typeof x !== 'boolean') || !d.values || typeof d.values !== 'object' || Array.isArray(d.values) || Object.values(d.values).some(x => typeof x !== 'string' || x.length > 2000)) return send(res, 400, { error: 'Invalid draft' });
+        return send(res, 200, { revision: store.putDraft(hash, JSON.stringify(d), body.revision) });
+      }
       if (req.method === 'GET' && req.url === '/v1/quote') return send(res, 200, { cents: quoteCents(), models: MODELS, wallet: store.wallet(), posts: false });
       if (req.method === 'GET' && /^\/v1\/jobs\/[A-Za-z0-9_-]{1,100}$/.test(req.url)) {
         const j = store.job(req.url.slice('/v1/jobs/'.length)); return j ? send(res, 200, publicJob(j)) : send(res, 404, { error: 'Not found' });
