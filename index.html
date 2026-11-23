@@ -28,10 +28,10 @@ const steps = [
  {bot:'Editor', title:'Plan the motion', summary:'Bring your first frame to life.', instruction:'Describe what happens over eight seconds, including any movement, sound, and final call to action.', note:'<strong>Editor’s job:</strong> Animate the first frame into a Short. Video generation is not connected in this workspace.', fields:[['motion','Motion and audio direction','e.g. The camera glides past the pastries as the morning bell rings.'],['cta','Call to action','e.g. Stop by this morning.']]},
  {bot:'Uploader', title:'Prepare your title pack', summary:'Get your draft ready for your review.', instruction:'Write a title, description, and optional pinned comment. Review your assets and upload manually when you are ready.', note:'<strong>Approval stays with you:</strong> Nothing here connects to YouTube or publishes automatically.', fields:[['title','YouTube title','A short, clear title'],['description','Description','Tell viewers what makes this Short worth watching.'],['comment','Pinned comment (optional)','Invite viewers to join the conversation.']]}
 ];
-let draft={step:0,complete:[false,false,false,false],values:{}};
+let draft={step:0,complete:[false,false,false,false],values:{}}, draftStorageSafe=true;
 const $=id=>document.getElementById(id);
-try {const saved=JSON.parse(localStorage.getItem(storageKey)||'null'); if(saved && typeof saved==='object'){draft.step=Number.isInteger(saved.step)?Math.max(0,Math.min(3,saved.step)):0;draft.complete=Array.isArray(saved.complete)?steps.map((_,i)=>saved.complete[i]===true):draft.complete;draft.values=saved.values&&typeof saved.values==='object'?saved.values:{};}} catch(e){$('saveStatus').textContent='Saved draft could not be read. You can start a new draft.';}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(draft));$('saveStatus').textContent='Draft saved on this device.';}catch(e){$('saveStatus').textContent='Could not save on this device. Export your draft before leaving.';}}
+try {const saved=JSON.parse(localStorage.getItem(storageKey)||'null'); if(saved && typeof saved==='object'){draft.step=Number.isInteger(saved.step)?Math.max(0,Math.min(3,saved.step)):0;draft.complete=Array.isArray(saved.complete)?steps.map((_,i)=>saved.complete[i]===true):draft.complete;draft.values=saved.values&&typeof saved.values==='object'?saved.values:{};}} catch(e){draftStorageSafe=false;$('saveStatus').textContent='Saved draft could not be read. It will not be overwritten; export current notes before leaving.';}
+function save(){if(!draftStorageSafe){$('saveStatus').textContent='Saved draft could not be read and has not been overwritten. Export current notes before leaving.';return;}try{localStorage.setItem(storageKey,JSON.stringify(draft));$('saveStatus').textContent='Draft saved on this device.';}catch(e){$('saveStatus').textContent='Could not save on this device. Export your draft before leaving.';}}
 function render(){
  $('steps').replaceChildren();
  steps.forEach((step,i)=>{const button=document.createElement('button');button.type='button';button.className='step'+(draft.step===i?' active':'')+(draft.complete[i]?' complete':'');button.setAttribute('aria-current',draft.step===i?'step':'false');const number=document.createElement('span');number.className='step-number';number.textContent=draft.complete[i]?'✓':String(i+1).padStart(2,'0');const copy=document.createElement('span');copy.className='step-copy';const title=document.createElement('strong');title.textContent=step.title;const summary=document.createElement('span');summary.textContent=step.summary;copy.append(title,summary);const status=document.createElement('span');status.className='step-status';status.textContent=draft.complete[i]?'Done':draft.step===i?'In progress':'To do';button.append(number,copy,status);button.addEventListener('click',()=>{draft.step=i;save();render();});$('steps').append(button);});
@@ -49,7 +49,7 @@ $('export').addEventListener('click',()=>{const sections=steps.map((step,i)=>`${
 render();
 
 // The local renderer uses no network services and never posts to YouTube.
-let videoUrl = null, rendering = false, videoStorageReady = false;
+let videoUrl = null, rendering = false, videoStorageReady = false, shownVideoSaved = false;
 const videoStatus = $('videoStatus'), video = $('videoResult'), download = $('downloadVideo');
 function openVideoDB() {
  return new Promise((resolve, reject) => {
@@ -87,7 +87,7 @@ async function restoreVideo() {
  try {
   const blob = await videoStore('get');
   videoStorageReady = true;
-  if (blob instanceof Blob && blob.size) { showVideo(blob); videoStatus.textContent = 'Saved video restored. Review before uploading manually.'; }
+  if (blob instanceof Blob && blob.size) { shownVideoSaved = true; showVideo(blob); videoStatus.textContent = 'Saved video restored. Review before uploading manually.'; }
   else videoStatus.textContent = 'Enter a business brief to start.';
  } catch { videoStatus.textContent = 'Video storage is unavailable. You can still create and download a video in this session.'; }
  finally { $('generateVideo').disabled = false; }
@@ -158,15 +158,16 @@ $('generateVideo').addEventListener('click', async () => {
   await new Promise(resolve => setTimeout(resolve, 8000));
   if (recorder.state !== 'inactive') recorder.stop();
   const blob = await finished; if (!blob.size) throw new Error('Empty recording');
-  showVideo(blob);
-  try { if (!videoStorageReady) throw new Error('Saved video could not be checked'); await videoStore('put', blob); videoStatus.textContent = 'Video created and saved on this device. Review it before uploading manually.'; }
+  showVideo(blob); shownVideoSaved = false;
+  try { if (!videoStorageReady) throw new Error('Saved video could not be checked'); await videoStore('put', blob); shownVideoSaved = true; videoStatus.textContent = 'Video created and saved on this device. Review it before uploading manually.'; }
   catch { videoStatus.textContent = 'Video created, but could not be saved safely. Download it before leaving this page.'; }
  } catch (error) { videoStatus.textContent = (error.message && /^(Choose a JPEG|Could not read the image|The image is too large)/.test(error.message) ? error.message : 'Could not create a video in this browser.') + ' No video was uploaded.'; }
  finally { if (frameId) cancelAnimationFrame(frameId); if (stream) stream.getTracks().forEach(track => track.stop()); rendering = false; $('generateVideo').disabled = false; $('deleteVideo').disabled = !videoUrl; }
 });
 $('deleteVideo').addEventListener('click', async () => {
- if (rendering || !confirm('Delete the locally saved video?')) return;
- try { await videoStore('delete'); showVideo(null); videoStatus.textContent = 'Video deleted from this device.'; }
+ if (rendering || !confirm(shownVideoSaved ? 'Delete the locally saved video?' : 'Discard the current unsaved video? Download it first if you want to keep it.')) return;
+ if (!shownVideoSaved) { showVideo(null); videoStatus.textContent = 'Unsaved video discarded. Any earlier saved video was not deleted.'; return; }
+ try { await videoStore('delete'); shownVideoSaved = false; showVideo(null); videoStatus.textContent = 'Video deleted from this device.'; }
  catch { videoStatus.textContent = 'Could not delete the saved video. Check your browser storage settings.'; }
 });
 restoreVideo();
