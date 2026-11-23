@@ -19,3 +19,7 @@ Enter your business brief, and optionally the audience and call to action, then 
 The four bots do not call Grok or generate images, audio, or AI video. There is no payment system or YouTube connection. The preview above the buttons shows notes, not the generated video. Publication remains manual and under your control. The quoted code and pricing in `repo.md` are a proposal, not an installed backend or a verified current price.
 
 A future live integration needs a secure server, real provider usage and cost accounting, spending limits, durable jobs and idempotency, failure recovery, and explicit approval before any publishing. Never put an API key in this page.
+
+## Tests and storage limits
+
+With Node.js 22, run `node --test tests/draft.test.cjs` from this folder. The tests exercise title-pack formatting and draft restore, malformed data, read errors and failed writes using the page's actual JavaScript and simulated storage. They do not test video rendering, IndexedDB, or YouTube uploads. Browser storage can be cleared or unavailable; export important notes and download videos as backups. A malformed saved draft is left untouched and new notes cannot be saved over it; export the current notes before leaving.
