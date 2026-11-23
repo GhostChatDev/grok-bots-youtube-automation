@@ -188,7 +188,7 @@ restoreVideo();
 const aiStatus = $('aiStatus'), aiGenerate = $('aiGenerate'), aiCheck = $('aiCheck');
 let lastJob = null;
 try { lastJob = localStorage.getItem('shorts-desk-job-id'); } catch {}
-aiCheck.disabled = !lastJob;
+aiCheck.disabled = false;
 async function refreshQuote() {
  try {
   const response = await fetch('/v1/quote');
@@ -218,7 +218,7 @@ aiGenerate.addEventListener('click', async () => {
  finally { await refreshQuote(); }
 });
 aiCheck.addEventListener('click', async () => {
- if (!lastJob) return;
+ if (!lastJob) { aiStatus.textContent = 'No job on this browser yet. Start a Grok generation to check its status here.'; return; }
  aiCheck.disabled = true; aiStatus.textContent = 'Checking job…';
  try { const response = await fetch('/v1/jobs/' + encodeURIComponent(lastJob)); const job = await response.json(); if (!response.ok) throw new Error(job.error || 'Request failed'); showJob(job); }
  catch (error) { aiStatus.textContent = `Could not check job: ${error.message}.`; }
