@@ -8,7 +8,7 @@ Open `index.html` in a modern browser. No installation or API key is required. E
 
 ## Create a local video
 
-Enter a business brief in step 1, optionally add a title and call to action in the later steps, then tap **Create video**. The browser records an eight-second vertical, animated title card as a silent WebM video. Review it in the player and download it; upload is manual. The video is saved separately in browser storage, if available, and restored after refresh. **Delete video** removes it; resetting the draft does not. Storage limits, private browsing, or browser settings can prevent saving; download before leaving if warned. Recording requires canvas capture and MediaRecorder with WebM support. The local video is a simple title card, not AI-generated imagery or an animated first frame.
+Enter a business brief in step 1, optionally add a title and call to action in the later steps, and choose a JPEG, PNG or WebP image you have permission to use (up to 12 MB). Tap **Create video**. The browser records an eight-second vertical, silent WebM with a slow zoom over your image and a title overlay; without an image, it makes an animated title card. This is a local effect, not AI-generated motion. Your source image is not saved: choose it again after a refresh. Review the result and download it; upload is manual. The video is saved separately in browser storage, if available, and restored after refresh. **Delete video** removes it; resetting the draft does not. Storage limits, private browsing, or browser settings can prevent saving; download before leaving if warned. Recording requires canvas capture and MediaRecorder with WebM support.
 
 ## Prepare a title pack
 

@@ -158,7 +158,7 @@ $('generateVideo').addEventListener('click', async () => {
   showVideo(blob);
   try { await videoStore('put', blob); videoStatus.textContent = 'Video created and saved on this device. Review it before uploading manually.'; }
   catch { videoStatus.textContent = 'Video created, but could not be saved. Download it before leaving this page.'; }
- } catch { videoStatus.textContent = 'Could not create a video in this browser. No video was uploaded.'; }
+ } catch (error) { videoStatus.textContent = (error.message && /^(Choose a JPEG|Could not read the image|The image is too large)/.test(error.message) ? error.message : 'Could not create a video in this browser.') + ' No video was uploaded.'; }
  finally { if (frameId) cancelAnimationFrame(frameId); if (stream) stream.getTracks().forEach(track => track.stop()); rendering = false; $('generateVideo').disabled = false; $('deleteVideo').disabled = !videoUrl; }
 });
 $('deleteVideo').addEventListener('click', async () => {
