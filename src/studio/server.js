@@ -13,7 +13,7 @@ import { createAdapterRegistry } from './adapters.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-const FILES = new Set(['/index.html', '/studio', '/app.js', '/views.js', '/project.js', '/ui.js', '/styles.css']);
+const FILES = new Set(['/', '/index.html', '/studio', '/app.js', '/views.js', '/project.js', '/ui.js', '/styles.css']);
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -76,7 +76,7 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
       const path = url.pathname;
 
       if ((req.method === 'GET' || req.method === 'HEAD') && FILES.has(path)) {
-        const name = path === '/studio' ? '/index.html' : path;
+        const name = path === '/studio' || path === '/' ? '/index.html' : path;
         const file = join(PUBLIC_DIR, normalize(name));
         const body = await readFile(file);
         res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'text/plain', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
