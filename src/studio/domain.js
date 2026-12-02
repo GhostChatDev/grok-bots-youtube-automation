@@ -161,18 +161,27 @@ export function normalizeProject(raw, { trusted = false } = {}) {
   if (!platforms.length) throw new ValidationError('Choose TikTok, YouTube Shorts, or both');
   const publishing = raw.publishing || {};
   const statuses = ['not_started', 'blocked', 'queued', 'published', 'failed', 'uncertain'];
-  const approval = raw.approval && typeof raw.approval === 'object'
+  // Review holds the chosen destination and the approval of one exact version for it.
+  // `approval` at the top level is the same record, kept so older callers still read it.
+  const reviewRaw = raw.review && typeof raw.review === 'object' ? raw.review : {};
+  const approvalRaw = reviewRaw.approval === undefined ? raw.approval : reviewRaw.approval;
+  const approval = approvalRaw && typeof approvalRaw === 'object'
     ? {
-      fingerprint: str(raw.approval.fingerprint, 128),
-      contentFingerprint: str(raw.approval.contentFingerprint, 64),
+      fingerprint: str(approvalRaw.fingerprint, 128),
+      contentFingerprint: str(approvalRaw.contentFingerprint, 64),
       destination: {
-        platform: PLATFORMS.includes(raw.approval.destination?.platform) ? raw.approval.destination.platform : '',
-        accountLabel: str(raw.approval.destination?.accountLabel, 120),
+        platform: PLATFORMS.includes(approvalRaw.destination?.platform) ? approvalRaw.destination.platform : '',
+        accountLabel: str(approvalRaw.destination?.accountLabel, 120),
       },
-      approvedAt: str(raw.approval.approvedAt, 40),
-      note: str(raw.approval.note, 300),
+      approvedAt: str(approvalRaw.approvedAt, 40),
+      note: str(approvalRaw.note, 300),
     }
     : null;
+  const review = {
+    platform: PLATFORMS.includes(reviewRaw.platform) ? reviewRaw.platform : (approval?.destination.platform || ''),
+    accountLabel: str(reviewRaw.accountLabel, 120) || (approval?.destination.accountLabel || ''),
+    approval,
+  };
   return {
     id: projectId,
     title: str(raw.title, 120).trim() || idea.slice(0, 60) || 'Untitled project',
@@ -193,9 +202,11 @@ export function normalizeProject(raw, { trusted = false } = {}) {
     output: {
       videoUrl: str(raw.output?.videoUrl, 500),
       caption: str(raw.output?.caption, 4000),
+      captions: str(raw.output?.captions, 4000),
       durationSeconds: int(raw.output?.durationSeconds, 0, 600, 0),
       producedBy: str(raw.output?.producedBy, 120),
     },
+    review,
     approval,
     publishing: {
       platform: PLATFORMS.includes(publishing.platform) ? publishing.platform : '',
@@ -231,6 +242,7 @@ export function contentSnapshot(project) {
     shots: project.script.shots.map(shot => `${shot.seconds}:${shot.shot}:${shot.caption}`),
     videoUrl: project.output.videoUrl,
     outputCaption: project.output.caption,
+    outputCaptions: project.output.captions,
     durationSeconds: project.output.durationSeconds,
   };
 }
@@ -238,16 +250,26 @@ export function scriptFingerprint(project) {
   return sha(JSON.stringify({ platforms: [...project.brief.platforms].sort(), targetSeconds: project.brief.targetSeconds, script: project.script.hook + project.script.body + project.script.cta + project.script.captions + JSON.stringify(project.script.shots) }));
 }
 export function contentFingerprint(project) { return sha(JSON.stringify(contentSnapshot(project))); }
-export function publishFingerprint(project, destination) {
-  return sha(JSON.stringify({ content: contentSnapshot(project), destination: { platform: destination.platform, accountLabel: destination.accountLabel } }));
+export function publishFingerprint(project, destination = {}) {
+  // Deterministic: the same version for the same destination always hashes the same.
+  return sha(JSON.stringify({
+    content: contentSnapshot(project),
+    destination: { platform: str(destination.platform, 40), accountLabel: str(destination.accountLabel, 120) },
+  }));
+}
+// One record, two names: review.approval is where it lives now; the top-level field is a mirror.
+export function currentApproval(project) {
+  const fromReview = project.review?.approval;
+  return fromReview && fromReview.fingerprint ? fromReview : (project.approval?.fingerprint ? project.approval : null);
 }
 export function scriptApprovalState(project) {
   if (!project.script.approval?.fingerprint) return 'none';
   return project.script.approval.fingerprint === scriptFingerprint(project) ? 'approved' : 'invalidated';
 }
 export function approvalState(project) {
-  if (!project.approval?.fingerprint) return 'none';
-  return project.approval.fingerprint === publishFingerprint(project, project.approval.destination) ? 'approved' : 'invalidated';
+  const approval = currentApproval(project);
+  if (!approval) return 'none';
+  return approval.fingerprint === publishFingerprint(project, approval.destination) ? 'approved' : 'invalidated';
 }
 
 const no = (code, message) => ({ allowed: false, code, message });
@@ -271,7 +293,7 @@ function continuePublish(project, { pause }) {
   const state = approvalState(project);
   if (state === 'invalidated') return no('approval_invalidated', 'The content or destination changed after approval. Approve this exact version again.');
   if (state === 'none') return no('not_approved', 'Approve the exact script, media and destination before publishing.');
-  const platform = project.approval?.destination.platform;
+  const platform = currentApproval(project)?.destination.platform;
   if (!platform) return no('no_destination', 'Approval has no platform.');
   if (platform === 'youtube_shorts') return no('not_connected', 'YouTube upload is not connected in this build. No OAuth client is configured and no upload code exists.');
   return no('not_connected', 'TikTok direct publishing has no verified official access in this build. Use the export package and post manually.');
