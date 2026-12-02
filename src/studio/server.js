@@ -21,6 +21,9 @@ function send(res, status, body) {
 }
 
 async function readJson(req, limit = 512000) {
+  // An action with no body (approve, send) is valid: only a body that is present must be JSON.
+  const declared = Number(req.headers['content-length'] || 0);
+  if (!declared && !req.headers['transfer-encoding']) return {};
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) { const e = new Error('JSON required'); e.status = 415; throw e; }
   let raw = '';
   for await (const chunk of req) { raw += chunk; if (raw.length > limit) { const e = new Error('Request too large'); e.status = 413; throw e; } }
