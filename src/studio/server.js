@@ -53,6 +53,12 @@ function applyPatch(project, patch = {}) {
   if (patch.research && typeof patch.research === 'object') next.research = { sources: patch.research.sources };
   if (patch.script && typeof patch.script === 'object') next.script = { ...project.script, ...patch.script, approval: patch.script.approval === undefined ? project.script.approval : null };
   if (patch.output && typeof patch.output === 'object') next.output = { ...project.output, ...patch.output };
+  // Review carries the destination. Touching it, or clearing the approval, drops the approval
+  // record so an edited version or a moved destination can never stay approved.
+  if (patch.review && typeof patch.review === 'object') {
+    const approval = patch.review.approval === undefined ? project.review?.approval : patch.review.approval;
+    next.review = { ...project.review, ...patch.review, approval: approval && typeof approval === 'object' ? approval : null };
+  }
   if (typeof patch.stage === 'string') next.stage = patch.stage;
   if (typeof patch.title === 'string') next.title = patch.title;
   return next;
@@ -93,7 +99,8 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
         return send(res, 201, store.createProject(body));
       }
 
-      const match = path.match(/^\/api\/studio\/projects\/([a-f0-9]{6,40})(\/[a-z/-]+)?$/);
+      // Actions may have two segments (/review/approve, /comments/<id>/approve).
+      const match = path.match(/^\/api\/studio\/projects\/([a-f0-9]{6,40})((?:\/[a-z-]+){1,2}(?:\/[a-z0-9]{4,40})?)?$/);
       if (!match) return send(res, 404, { error: 'Not found' });
       const projectId = match[1];
       const action = match[2] || '';
@@ -141,7 +148,7 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
         });
         return send(res, 201, { project: updated });
       }
-      if (action === '/approve') {
+      if (action === '/review/approve') {
         const platform = PLATFORMS.includes(body.platform) ? body.platform : '';
         const accountLabel = String(body.accountLabel || '').trim().slice(0, 120);
         if (!platform) return send(res, 400, { error: 'Choose a destination platform' });
