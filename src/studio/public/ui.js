@@ -43,6 +43,20 @@ export function toast(message, kind = 'info') {
   toastTimer = setTimeout(() => { node.hidden = true; }, kind === 'error' ? 7000 : 4000);
 }
 
+// One save is one PATCH; then the workspace reloads from the server, never from the form.
+export async function saveProject(ctx, body) {
+  const result = await api(`/api/studio/projects/${ctx.project.project.id}`, { method: 'PATCH', body });
+  await ctx.reloadProject();
+  return result;
+}
+
+// One action is one POST; a refusal (409) throws with its code so the screen shows the real reason.
+export async function postProject(ctx, path, body = {}) {
+  const result = await api(`/api/studio/projects/${ctx.project.project.id}${path}`, { method: 'POST', body });
+  await ctx.reloadProject();
+  return result;
+}
+
 export function field(labelText, control) {
   return el('div', { class: 'field' }, el('label', { for: control.id, text: labelText }), control);
 }

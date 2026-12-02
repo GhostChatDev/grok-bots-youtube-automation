@@ -1,5 +1,6 @@
 // One project workspace: every stage is a tab, each save is a real API call.
-import { el, api, toast, field, notice, badge, ago } from './ui.js';
+import { el, api, toast, field, notice, badge, ago, saveProject, postProject } from './ui.js';
+import { reviewTab, publishTab, communityTab, analyticsTab } from './project-tabs.js';
 
 const STAGE_LABEL = {
   idea: 'Idea', research: 'Research', script: 'Script and shot list', media: 'Media', edit: 'Video edit',
@@ -60,16 +61,9 @@ export function renderProject(ctx, projectId, tab) {
   return wrap;
 }
 
-async function patch(ctx, body) {
-  const result = await api(`/api/studio/projects/${ctx.project.project.id}`, { method: 'PATCH', body });
-  await ctx.reloadProject();
-  return result;
-}
-
-async function post(ctx, path, body) {
-  await api(`/api/studio/projects/${ctx.project.project.id}${path}`, { method: 'POST', body });
-  await ctx.reloadProject();
-}
+// Shared with the later tabs so every screen saves through one path.
+const patch = saveProject;
+const post = postProject;
 
 function overviewTab(ctx, project) {
   const brief = project.brief;
