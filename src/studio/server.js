@@ -13,7 +13,7 @@ import { createAdapterRegistry } from './adapters.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-const FILES = new Set(['/', '/index.html', '/app.js', '/ui.js', '/project.js', '/styles.css']);
+const FILES = new Set(['/index.html', '/app.js', '/project.js', '/styles.css']);
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -75,8 +75,8 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
       const url = new URL(req.url || '/', `http://${host}`);
       const path = url.pathname;
 
-      if ((req.method === 'GET' || req.method === 'HEAD') && (FILES.has(path) || /^\/[a-z0-9][a-z0-9.-]*\.(js|css|svg|png|html)$/i.test(path))) {
-        const file = path === '/' || path === '/index.html' ? join(PUBLIC_DIR, 'index.html') : join(PUBLIC_DIR, normalize(path));
+      if ((req.method === 'GET' || req.method === 'HEAD') && FILES.has(path)) {
+        const file = path === '/index.html' ? join(PUBLIC_DIR, 'index.html') : join(PUBLIC_DIR, normalize(path));
         const body = await readFile(file);
         res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
         return res.end(body);
