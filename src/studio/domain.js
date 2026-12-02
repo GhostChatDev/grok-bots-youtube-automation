@@ -141,6 +141,7 @@ export function createProject(input = {}, now = new Date().toISOString()) {
     research: { sources: [] },
     script: normalizeScript(),
     media: { assets: [] },
+    comments: [],
     output: { videoUrl: '', caption: '', durationSeconds: 0, producedBy: '' },
     approval: null,
     publishing: { platform: '', accountLabel: '', status: 'not_started', publishedUrl: '', externalId: '', error: '', attemptedAt: '' },
