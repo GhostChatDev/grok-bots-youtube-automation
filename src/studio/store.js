@@ -60,6 +60,10 @@ export function openStudioStore(path) {
       next.updatedAt = nowIso();
       if (next.script.approval && next.script.approval.fingerprint !== scriptFingerprint(next)) next.script.approval = null;
       if (next.approval && next.approval.fingerprint !== publishFingerprint(next, next.approval.destination)) next.approval = null;
+      // The publish approval lives in review.approval and is mirrored at the top level: a stale
+      // one is dropped from both, so a changed version can never keep an approval.
+      if (!next.approval) next.review.approval = null;
+      else next.review.approval = next.approval;
       const revision = writeProject(next);
       audit(next.id, action, `revision ${revision}`);
       return { ...next, revision };

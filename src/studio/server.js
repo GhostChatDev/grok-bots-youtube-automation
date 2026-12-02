@@ -150,7 +150,7 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
       }
       if (action === '/review/approve') {
         const platform = PLATFORMS.includes(body.platform) ? body.platform : '';
-        const accountLabel = String(body.accountLabel || '').trim().slice(0, 120);
+        const accountLabel = String(body.accountLabel || body.account || '').trim().slice(0, 120);
         if (!platform) return send(res, 400, { error: 'Choose a destination platform' });
         if (!accountLabel) return send(res, 400, { error: 'Name the target account' });
         if (!project.output.videoUrl.trim()) return send(res, 409, { error: 'Attach the final video before approving a version.', code: 'no_video' });
@@ -189,7 +189,7 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
         });
         return send(res, 201, { project: updated });
       }
-      const commentMatch = action.match(/^\/comments\/([a-z0-9]{4,40})\/(approve|send)$/);
+      const commentMatch = action.match(/^\/comments\/([a-z0-9-]{4,40})\/(approve|send)$/);
       if (commentMatch) {
         const commentId = commentMatch[1];
         const comment = project.comments.find(item => item.id === commentId);
