@@ -5,7 +5,8 @@
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/studio/server.js",
+    "start:classic": "node src/server.js",
     "test": "node --test tests/*.cjs tests/*.mjs"
   }
 }

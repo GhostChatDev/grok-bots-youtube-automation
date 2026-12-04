@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Video Agent</title>
+<meta name="description" content="An AI-assisted video studio for TikTok and YouTube: idea, research, script, media, edit, review, publish, community.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sections">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">GV</span>
+      <span class="brand-text"><strong>Ghost Video Agent</strong><small>Idea &rarr; Publish</small></span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item" type="button" data-view="dashboard" aria-current="page">Dashboard</button>
+      <button class="nav-item" type="button" data-view="create">Create project</button>
+      <button class="nav-item" type="button" data-view="settings">Mode &amp; integrations</button>
+    </nav>
+    <div class="mode-card" id="mode-card">
+      <p class="mode-title">Checking mode&hellip;</p>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <h1 class="crumb" id="crumb">Dashboard</h1>
+      <span class="badge badge-muted" id="mode-badge">Loading</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <p class="muted">Loading the studio&hellip;</p>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
