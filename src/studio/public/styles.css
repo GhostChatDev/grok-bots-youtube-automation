@@ -107,7 +107,11 @@ textarea { min-height: 96px; resize: vertical; }
 input:hover, textarea:hover, select:hover { border-color: #3d4753; }
 input:disabled, textarea:disabled, select:disabled { opacity: .6; cursor: not-allowed; }
 .field + .field { margin-top: var(--s2); }
-.field-row { display: grid; gap: var(--s2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field-row { display: grid; gap: var(--s2); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.checks { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin: 0; }
+.checks legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 6px; }
+.checks .check + .check { margin-top: 4px; }
+select { appearance: auto; height: 44px; min-height: 44px; padding: 8px 12px; }
 .check { display: flex; align-items: center; gap: var(--s1); min-height: 44px; font-size: 14px; color: var(--text); font-weight: 400; }
 .check input { width: 18px; height: 18px; min-height: 0; }
 
