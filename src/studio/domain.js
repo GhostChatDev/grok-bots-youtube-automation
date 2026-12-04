@@ -41,8 +41,14 @@ export class ValidationError extends Error {
 }
 
 // sha256 in plain JavaScript so this module runs in Node AND the browser (GitHub Pages build).
-// Same digests as node:crypto; only used for short fingerprints.
-function sha256(ascii) {
+// Hashes the UTF-8 bytes of the WHOLE string, so accents, curly quotes and emoji all count
+// and the digest matches node:crypto's createHash('sha256'). Only used for short fingerprints.
+export function sha256(text) {
+  // Convert once, up front: every char of `ascii` below is a byte 0-255 by construction,
+  // so no later step can drop or re-encode part of the text.
+  const bytes = new TextEncoder().encode(String(text));
+  let ascii = '';
+  for (let b = 0; b < bytes.length; b++) ascii += String.fromCharCode(bytes[b]);
   const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
   const mathPow = Math.pow, maxWord = mathPow(2, 32);
   let result = '';
@@ -60,9 +66,7 @@ function sha256(ascii) {
   ascii += '\x80';
   while (ascii.length % 64 - 56) ascii += '\x00';
   for (let i = 0; i < ascii.length; i++) {
-    const j = ascii.charCodeAt(i);
-    if (j >> 8) return sha256(unescape(encodeURIComponent(ascii.slice(0, i)))); // non-ASCII: retry as UTF-8
-    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
   }
   words[words.length] = ((asciiBitLength / maxWord) | 0);
   words[words.length] = (asciiBitLength);
