@@ -13,7 +13,7 @@ npm start              # serves the studio on PORT (default 3000, localhost only
 npm test               # SQLite-backed tests: persistence, approval invalidation, demo-mode refusals
 ```
 
-The studio UI lives at the served root; the original Shorts Desk page and API remain available (see below). Project data persists in SQLite at `DATA_PATH` (default `data/desk.sqlite`), so refreshing the browser or restarting the server keeps your work.
+The studio UI lives at the served root; the original Shorts Desk page and API remain available (see below). Project data persists in SQLite at `STUDIO_DATA_PATH` (default `data/studio.sqlite`), so refreshing the browser or restarting the server keeps your work. The legacy desk keeps its own `DATA_PATH` (default `data/desk.sqlite`).
 
 ## What is real, mock, and not connected
 

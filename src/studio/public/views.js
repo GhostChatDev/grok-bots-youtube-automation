@@ -120,7 +120,7 @@ export function renderCreate(ctx) {
       } });
       toast('Project created and saved.', 'ok');
       await ctx.refresh();
-      ctx.navigate(`#/project/${created.project.id}/overview`);
+      ctx.navigate(`#/project/${created.id}/overview`);
     } catch (error) {
       status.textContent = `Could not create the project: ${error.message}`;
       toast(error.message, 'error');

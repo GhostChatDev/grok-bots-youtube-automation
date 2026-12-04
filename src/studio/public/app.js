@@ -53,7 +53,7 @@ function setNav(view) {
 }
 
 function closeMenu() {
-  sidebar.classList.remove('open');
+  delete sidebar.dataset.open;
   menuBtn.setAttribute('aria-expanded', 'false');
 }
 
@@ -109,7 +109,9 @@ async function route() {
 }
 
 menuBtn.addEventListener('click', () => {
-  const open = sidebar.classList.toggle('open');
+  // The stylesheet opens the drawer on [data-open="true"].
+  const open = sidebar.dataset.open !== 'true';
+  sidebar.dataset.open = open ? 'true' : 'false';
   menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 nav.addEventListener('click', event => {
