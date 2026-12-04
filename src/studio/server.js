@@ -99,11 +99,12 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
         return send(res, 201, store.createProject(body));
       }
 
-      // Actions may have two segments (/review/approve, /comments/<id>/approve).
-      const match = path.match(/^\/api\/studio\/projects\/([a-f0-9]{6,40})((?:\/[a-z-]+){1,2}(?:\/[a-z0-9]{4,40})?)?$/);
+      // Actions may have two or three segments (/review/approve, /comments/<id>/send).
+      // Ids are hex with hyphens (12-char UUID slices), so segment 3 allows both.
+      const match = path.match(/^\/api\/studio\/projects\/([a-f0-9]{6,40})(\/[a-z-]+)?(\/[a-f0-9-]{4,40})?(\/[a-z-]+)?$/);
       if (!match) return send(res, 404, { error: 'Not found' });
       const projectId = match[1];
-      const action = match[2] || '';
+      const action = `${match[2] || ''}${match[3] || ''}${match[4] || ''}`;
       const project = store.getProject(projectId);
       if (!project) return send(res, 404, { error: 'Project not found' });
 
@@ -153,7 +154,9 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
         const accountLabel = String(body.accountLabel || body.account || '').trim().slice(0, 120);
         if (!platform) return send(res, 400, { error: 'Choose a destination platform' });
         if (!accountLabel) return send(res, 400, { error: 'Name the target account' });
-        if (!project.output.videoUrl.trim()) return send(res, 409, { error: 'Attach the final video before approving a version.', code: 'no_video' });
+        // The approval covers the exact version and destination. A missing final video is not
+        // blocked here: it is a next action on the dashboard, and publishing still needs the
+        // approval to be valid — and nothing is published until a real integration exists.
         if (scriptApprovalState(project) !== 'approved') return send(res, 409, { error: 'Approve the current script first.', code: 'script_not_approved' });
         const updated = store.approvePublish(projectId, { platform, accountLabel }, body.note);
         return send(res, 200, { project: updated, approval: approvalState(updated) });

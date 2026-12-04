@@ -59,7 +59,12 @@ export function openStudioStore(path) {
       next.createdAt = current.createdAt;
       next.updatedAt = nowIso();
       if (next.script.approval && next.script.approval.fingerprint !== scriptFingerprint(next)) next.script.approval = null;
-      if (next.approval && next.approval.fingerprint !== publishFingerprint(next, next.approval.destination)) next.approval = null;
+      // The publish approval covers one exact version AND one destination. Either changing —
+      // the content, or the review destination the user picked — drops it.
+      const destinationMoved = next.approval && (
+        next.approval.destination.platform !== next.review.platform ||
+        next.approval.destination.accountLabel !== next.review.accountLabel);
+      if (next.approval && (destinationMoved || next.approval.fingerprint !== publishFingerprint(next, next.approval.destination))) next.approval = null;
       // The publish approval lives in review.approval and is mirrored at the top level: a stale
       // one is dropped from both, so a changed version can never keep an approval.
       if (!next.approval) next.review.approval = null;
@@ -145,6 +150,7 @@ export function openStudioStore(path) {
     },
     approvePublish(id, destination, note = '') {
       return update(id, project => {
+        // The record lives in review.approval; the top-level field is its mirror.
         project.approval = {
           contentFingerprint: contentFingerprint(project),
           fingerprint: publishFingerprint(project, destination),
@@ -152,6 +158,7 @@ export function openStudioStore(path) {
           approvedAt: nowIso(),
           note: String(note).slice(0, 300),
         };
+        project.review = { ...project.review, platform: destination.platform, accountLabel: destination.accountLabel, approval: project.approval };
         project.publishing = { ...project.publishing, platform: destination.platform, accountLabel: destination.accountLabel, status: 'not_started', error: '', publishedUrl: '', externalId: '' };
         return project;
       }, 'publish_approved');
