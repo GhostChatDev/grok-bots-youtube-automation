@@ -1,7 +1,7 @@
 // Shared browser helpers: DOM building, API calls, toasts. No framework, so nothing to build.
 export function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
+  for (const [key, value] of Object.entries(props || {})) {
     if (value === undefined || value === null || value === false) continue;
     if (key === 'class') node.className = value;
     else if (key === 'text') node.textContent = value;
