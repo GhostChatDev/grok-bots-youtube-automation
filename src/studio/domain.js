@@ -95,7 +95,8 @@ const sha = value => sha256(String(value));
 const str = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
 const int = (value, min, max, fallback) => (Number.isSafeInteger(value) && value >= min && value <= max ? value : fallback);
 const list = value => (Array.isArray(value) ? value : []);
-const id = () => cryptoRandomId();
+// 12 hex chars: the server route regexes and the UI treat ids as short UUID slices.
+const id = () => cryptoRandomId().slice(0, 12);
 
 function cryptoRandomId() {
   // Deterministic format, random value. Used for projects, sources, shots, assets, drafts.
