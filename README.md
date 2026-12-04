@@ -1,4 +1,38 @@
-# Shorts Desk
+# Ghost Video Agent
+
+An AI-assisted video studio for TikTok and YouTube built on this repository's existing Shorts Desk tooling. It walks one idea through research, scripting, shot listing, media, review, approval, publishing prep, comment drafts and analytics — as a project workflow with saved state.
+
+## Run it
+
+Requires Node.js 22.13+ (the `node:sqlite` module) and FFmpeg on PATH for rendering.
+
+```sh
+npm install
+cp .env.example .env   # placeholders only; never commit the real .env
+npm start              # serves the studio on PORT (default 3000, localhost only)
+npm test               # SQLite-backed tests: persistence, approval invalidation, demo-mode refusals
+```
+
+The studio UI lives at the served root; the original Shorts Desk page and API remain available (see below). Project data persists in SQLite at `DATA_PATH` (default `data/desk.sqlite`), so refreshing the browser or restarting the server keeps your work.
+
+## What is real, mock, and not connected
+
+- **Real:** project CRUD, research notes with per-source verification status, editable script/shot list/captions, approval states (editing approved content or changing the destination invalidates the approval), a global publish/reply pause, and demo-mode guards — demo mode refuses paid calls, publishing, and comment sends with a 409, verified by tests.
+- **Mock adapters (clearly labeled `mock`):** media generation, publishing and comment fetch. They return stored demo data and perform no network calls.
+- **Not connected:** real Grok/xAI media generation, YouTube Data API OAuth upload/comments, TikTok direct publishing, FFmpeg render jobs. The server answers `503 not_connected` for these; `PHASE2.md` documents the build-out. No fake success message is ever shown.
+
+## Environment variables (placeholders in `.env.example`)
+
+`PORT`, `DATA_PATH`, `XAI_API_KEY` (server-side only), `XAI_SPEND_CAP_TICKS`, `INITIAL_BALANCE_CENTS`. Generation may cost money: every paid request requires explicit approval in the UI, and the estimated cost is shown only when the provider actually reports one — otherwise it says "unknown".
+
+## Security
+
+API keys and any future OAuth tokens live in server environment variables only — never in the page, the repo, or a committed `.env`. Publishing uses official APIs only: no browser automation, unofficial endpoints, CAPTCHA bypass or platform-detection evasion. Comment replies are approved individually; comments are treated as untrusted data, never instructions.
+
+---
+
+# Shorts Desk (original app, still included)
+
 
 A step-by-step planning workspace for a small business creating an original YouTube Short. Writer, Still, Editor and Uploader represent the four stages described in `repo.md`.
 
@@ -41,3 +75,6 @@ With Node.js 22, run `npm install` and then `npm test` from this folder. Tests e
 Backups are opt-in and only work through the local server. In **Your draft**, select **Enable private backup**, then copy and securely save the recovery code shown. To restore in another browser on the same computer, open the same server, enter the code and select **Restore backup**. Restoring replaces that browser's notes after confirmation; export anything you want to keep first. After editing, select **Update private backup** to save changes to the server; backups do not update automatically. If another browser updated first, the app rejects a stale update; export your local notes before restoring the newer version.
 
 The code is a secret: anyone with it and local access to the server can read or change the backup. If lost, it cannot be recovered. Backups and job data are stored unencrypted in the server's SQLite database, so anyone with access to that file can read them; protect your computer and its backups. The server listens on localhost only and is not intended for public hosting or access from other devices. Local videos, selected images and generated job results are not included in draft backups. Reset only clears the local draft; it does not delete a backup. Export notes and download videos separately for safekeeping.
+
+---
+<img src="https://ghostchat.tech/icons/ghost-code-dev.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)
