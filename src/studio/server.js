@@ -84,6 +84,10 @@ export function makeStudioServer({ store, env = process.env, adapters = createAd
       const url = new URL(req.url || '/', `http://${host}`);
       const path = url.pathname;
 
+      if (req.method === 'GET' && (path === '/' || path === '')) {
+        res.writeHead(302, { Location: '/studio' });
+        return res.end();
+      }
       if ((req.method === 'GET' || req.method === 'HEAD') && FILES.has(path)) {
         const name = path === '/studio' ? '/index.html' : path;
         const file = join(PUBLIC_DIR, normalize(name));
