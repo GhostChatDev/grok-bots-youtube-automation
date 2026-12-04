@@ -1,11 +1,12 @@
 // Ghost Video Agent — provider adapters. Every adapter states what it really does.
 // Phase 1 ships mock adapters only. They never touch the network and never claim a real result.
-import { createHash } from 'node:crypto';
+// Browser-safe: no node: imports — the same file runs in the static demo.
 
 export const ADAPTER_MODES = Object.freeze(['mock', 'real']);
 
 function mockId(prefix) {
-  return `${prefix}_${createHash('sha256').update(`${Date.now()}-${Math.random()}`).digest('hex').slice(0, 10)}`;
+  const randomHex = Array.from({ length: 10 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  return `${prefix}_${randomHex}`;
 }
 
 // A mock media adapter: models the async shape of a real job (request id, status, retries)
