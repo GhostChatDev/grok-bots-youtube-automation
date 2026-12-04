@@ -24,6 +24,9 @@ const ctx = {
   refresh,
   reloadProject,
   setMode: paintMode,
+  // Re-draws the current screen from the server after a mutation, so a tab
+  // never shows stale lists. Defined after route below (hoisted function).
+  render: () => route(),
 };
 
 // The mode badge and the sidebar card always show the server's own answer, never a guess.

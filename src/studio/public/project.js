@@ -212,8 +212,8 @@ function mediaTab(ctx, project) {
     genStatus.textContent = 'Running the mock adapter…';
     try {
       const result = await api(`/api/studio/projects/${project.id}/media/mock-generate`, { method: 'POST', body: { prompt: prompt.value, kind: kind.value, acknowledgedCost: ack.checked } });
-      genStatus.textContent = result.note || 'Simulated media added.';
       await ctx.reloadProject(); ctx.render();
+      toast(result.note || 'Simulated media added.', 'ok');
     } catch (error) {
       genStatus.textContent = `Refused: ${error.message}`;
       toast(error.message, 'error');
@@ -229,8 +229,8 @@ function mediaTab(ctx, project) {
     importButton.disabled = true;
     try {
       await api(`/api/studio/projects/${project.id}/media/import`, { method: 'POST', body: { url: importUrl.value, label: importLabel.value, kind: importKind.value } });
-      importStatus.textContent = 'Link saved. Only the address is stored, not the file.';
       await ctx.reloadProject(); ctx.render();
+      toast('Link saved. Only the address is stored, not the file.', 'ok');
     } catch (error) { importStatus.textContent = `Not saved: ${error.message}`; toast(error.message, 'error'); }
     finally { importButton.disabled = false; }
   });

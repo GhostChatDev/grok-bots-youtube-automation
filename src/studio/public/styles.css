@@ -150,6 +150,14 @@ button.btn-ghost { background: none; }
 .notice-warn { border-left-color: var(--warn); }
 .notice-danger { border-left-color: var(--danger); }
 .notice p:last-child { margin-bottom: 0; }
+.banner {
+  display: flex; gap: var(--s2); align-items: center; justify-content: space-between; flex-wrap: wrap;
+  border: 1px solid var(--border); border-left: 3px solid var(--warn); background: var(--surface-2);
+  padding: var(--s1) 12px; border-radius: var(--radius);
+}
+.banner-live { border-left-color: var(--success); }
+.banner-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.banner-text p { margin: 0; font-size: 13px; color: var(--muted); }
 .demo-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #f0c674; font-weight: 700; }
 
 .toast {

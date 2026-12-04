@@ -9,7 +9,7 @@ Requires Node.js 22.13+ (the `node:sqlite` module) and FFmpeg on PATH for render
 ```sh
 npm install
 cp .env.example .env   # placeholders only; never commit the real .env
-npm start              # serves the studio on PORT (default 3000, localhost only)
+npm start              # serves the studio on PORT (default 8787, localhost only)
 npm test               # SQLite-backed tests: persistence, approval invalidation, demo-mode refusals
 ```
 
@@ -23,7 +23,7 @@ The studio UI lives at the served root; the original Shorts Desk page and API re
 
 ## Environment variables (placeholders in `.env.example`)
 
-`PORT`, `DATA_PATH`, `XAI_API_KEY` (server-side only), `XAI_SPEND_CAP_TICKS`, `INITIAL_BALANCE_CENTS`. Generation may cost money: every paid request requires explicit approval in the UI, and the estimated cost is shown only when the provider actually reports one — otherwise it says "unknown".
+`PORT`, `DATA_PATH`, `STUDIO_DATA_PATH`, `XAI_API_KEY` (server-side only), `XAI_SPEND_CAP_TICKS`, `INITIAL_BALANCE_CENTS`. Generation may cost money: every paid request requires explicit approval in the UI, and the estimated cost is shown only when the provider actually reports one — otherwise it says "unknown".
 
 ## Security
 
