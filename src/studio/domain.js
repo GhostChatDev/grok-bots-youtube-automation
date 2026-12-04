@@ -99,8 +99,7 @@ const id = () => cryptoRandomId();
 
 function cryptoRandomId() {
   // Deterministic format, random value. Used for projects, sources, shots, assets, drafts.
-  // Kept at 12 hex chars: the server route regexes and the UI treat ids as short UUID slices.
-  return sha(`${Date.now()}-${Math.random()}`).slice(0, 12);
+  return sha(`${Date.now()}-${Math.random()}`);
 }
 
 function normalizeSource(raw = {}) {
