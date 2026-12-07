@@ -30,15 +30,17 @@ export function previewOverlaySvg({ hookText = '', subtitleText = '', avatarRef 
 }
 
 export function captionBurnPrep({ scriptWords, durationTarget = 15 }) {
-  // Duration estimation: derived from external Pamba dataset reference (labeled, not invented).
-  // Actual render requires verified FFmpeg + user approval.
-  const estimatedSec = Math.min(Math.max(Math.round(scriptWords / 2.2), 10), 19);
+  // Duration estimation formula: derived from external Pamba dataset reference (labeled, not invented).
+  // Returns RAW estimated seconds; out-of-range scripts get real warnings (not clamped).
+  const rawSec = Math.round(scriptWords / 2.2);
+  const estimatedSec = rawSec;
+  const withinSweetSpot = estimatedSec >= 10 && estimatedSec <= 19;
   return {
     wordCount: scriptWords,
     estimatedSeconds: estimatedSec,
     durationTarget,
-    withinSweetSpot: estimatedSec >= 10 && estimatedSec <= 19,
-    note: estimatedSec < 10 ? 'Under 10s — consider extending hook/scenario.' : (estimatedSec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot (10.1% hit rate reference).'),
+    withinSweetSpot,
+    note: estimatedSec < 10 ? 'Under 10s — consider extending hook/scenario.' : (estimatedSec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot (external reference; not an invented statistic).'),
   };
 }
 
