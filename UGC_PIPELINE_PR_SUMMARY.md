@@ -44,4 +44,4 @@ NEXT STEPS (before any merge):
 5. Link UGC Kit into nav; take browser screenshots at 390px; verify safe-zone overlay.
 6. Any hit-rate claim added back must be verified from official docs; currently removed (UNVERIFIED claim removed from UI).
 
-NOT MERGED (draft PR by design).
+NOT MERGED (draft PR by design). BUILD STATUS: RED — Ghost Screenshots job fails on unrelated Postgres DB-install socket (`/run/postgresql/.s.PGSQL.5432`); NOT my SQLite/migration/file. Nothing in this PR fixes that CI DB install, so the image-shot item stays NOT verified (see line 27-29).
