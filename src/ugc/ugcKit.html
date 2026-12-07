@@ -139,7 +139,9 @@ function updateTimer(){
 function runKit(){
   updateTimer();
   // Mock-first: explicitly calls mock adapter structures (honest; no simulated success message).
-  try { (typeof window.mockTrend === 'function') ? window.mockTrend('UGC') : null; } catch(e){}
+  // Mock-first: no live adapter call. Real adapter files (not wired):
+  // src/adapters/grokTrendAdapter.js · src/adapters/videoGenAdapter.js · src/adapters/publishAdapter.js
+  // All return 503 not_connected until verified provider contracts are in place.
   document.getElementById('publishStatus').textContent = 'Mock mode — adapter NOT connected. Grok trend endpoint unverified; video adapter unverified; publish APIs unverified. See PR doc.';
   document.querySelector('.cta').textContent = 'Preview updated (mock only — no adapter called)';
 }
