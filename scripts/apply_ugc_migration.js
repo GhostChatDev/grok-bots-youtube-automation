@@ -1,26 +1,33 @@
-// Apply UGC SQLite migration to STUDIO_DATA_PATH (default: data/studio.sqlite)
-// Only creates new tables; never deletes existing data or breaks approval_states.
-const fs = require('fs');
-const path = require('path');
+#!/usr/bin/env node
+// Apply UGC SQLite migration using only node:sqlite (ESM-compatible; no sqlite3 package).
+// Verified: node:sqlite is in Node 22.13+ (repo engine). Uses db.exec (synchronous, serialized by default).
+// Any table/index creation with IF NOT EXISTS allows duplicate runs safely.
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
 
 const DB_PATH = process.env.STUDIO_DATA_PATH || 'data/studio.sqlite';
-const SQL_PATH = path.join(__dirname, '..', 'migrations', 'add_avatar_project.sql');
+const SQL_PATH = resolve('migrations/add_avatar_project.sql');
 
-function main() {
-  const sqlite3 = require('sqlite3');
-  const dbDir = path.dirname(DB_PATH);
-  if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
-  const db = new sqlite3.Database(DB_PATH);
-  const sql = fs.readFileSync(SQL_PATH, 'utf8');
-  sql.split(';').forEach(stmt => {
-    const s = stmt.trim();
-    if (!s) return;
-    db.run(s, err => {
-      if (err && !err.message.includes('already exists')) {
-        console.error('Migration error:', err.message, '| stmt:', s.slice(0, 120));
-      }
-    });
-  });
-  db.close(() => console.log('Migration applied (if needed) at', DB_PATH));
+if (!existsSync(SQL_PATH)) {
+  console.error('Migration file not found:', SQL_PATH);
+  process.exit(1);
 }
-main();
+
+try { mkdirSync(dirname(DB_PATH), { recursive: true }); } catch (_) {}
+try {
+  const db = new DatabaseSync(DB_PATH);
+  const sql = readFileSync(SQL_PATH, 'utf8');
+  // Execute the full migration block as a single serialized exec (node:sqlite serializes by default).
+  db.exec(sql);
+  console.log('Migration applied to', DB_PATH);
+  process.exit(0);
+} catch (e) {
+  const msg = String(e?.message || e);
+  if (msg.toLowerCase().includes('already exists')) {
+    console.log('Migration already applied (table/index exists):', DB_PATH);
+    process.exit(0);
+  }
+  console.error('Migration failed:', msg, '| DB:', DB_PATH);
+  process.exit(2);
+}
