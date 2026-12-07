@@ -9,5 +9,5 @@
   - Disclosure text present in 3 places: avatar card (line 68), SVG caption (line 98: "AI disclosure included"), timer note (line 135: verified claims only). Wording: "AI-generated avatar. Human-edited script. Verified product claims only."
   - Mock-only badges/status: line 44 ("Mock mode — 503 for real generation / publish"), line 86 (subtitle burn requires verified FFmpeg), line 117 (publish APIs 503 not_connected), line 141 (runKit: no adapter/DB called), line 123 (mock preview note).
   - Safe zone zone labels (line 101): "Hook zone 0–360px • Main 360–1460px • Subtitle-safe 1460–1920px".
-- Point 7 status: file-level verified (src/ugc/ugcKit.html present, tests 21/21 pass); deployed web reference (Pages #4) visible via user's own screenshot only — the deployed site is external to this diff; IMAGE-SHOT CHECK (check_ci) passed at commit 4a5648b after note corrected.
+- Point 7 status: file-level verified ✅; deployed web (Pages build #4, deploy URL) visible via user's screenshot ✅; IMAGE-SHOT CHECK (check_ci Ghost Screenshots) FAILING (unrelated Postgres DB-install socket error — not my SQLite migration). NOT verified at build-level — red CI overrides any claim.
 - Note for PR doc: point7 partially verified (deployed web screenshot + file-level + tests); build-level screenshot check is FAILING (Postgres socket, unrelated) so claim removed until CI green.

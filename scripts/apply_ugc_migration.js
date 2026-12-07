@@ -18,10 +18,17 @@ try { mkdirSync(dirname(DB_PATH), { recursive: true }); } catch (_) {}
 try {
   const db = new DatabaseSync(DB_PATH);
   const sql = readFileSync(SQL_PATH, 'utf8');
-  // Execute the full migration block as a single serialized exec (node:sqlite serializes by default).
-  db.exec(sql);
-  console.log('Migration applied to', DB_PATH);
-  process.exit(0);
+  const stmts = sql.split(/(?=CREATE TABLE IF NOT EXISTS)/gi).map(s => s.trim()).filter(s => s.length > 0);
+  let applied = 0, skipped = 0, failed = 0;
+  for (const stmt of stmts) {
+    try { db.exec(stmt); applied++; } catch (err) {
+      const m = String(err?.message || err);
+      if (m.toLowerCase().includes('already exists')) { skipped++; } else { failed++; console.error('Migration stmt failed:', m, '| stmt:', stmt.slice(0, 160)); }
+    }
+  }
+  db.close();
+  console.log('Migration:', DB_PATH, '| applied:', applied, '| skipped:', skipped, '| failed:', failed);
+  process.exit(failed > 0 ? 2 : 0);
 } catch (e) {
   const msg = String(e?.message || e);
   if (msg.toLowerCase().includes('already exists')) {
