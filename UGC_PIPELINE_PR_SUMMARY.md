@@ -1,59 +1,47 @@
-# UGC Pipeline — Final Status (ghost-code/, PR #5, DO NOT MERGE)
+UGC PIPELINE — PR #5 (draft; NOT merged)
 Branch: ghost-code/repo-https-github-com-ghostchatdev-grok--mxdprhjo-s40b030fc1c
-Commit: 4498608
 Repo: GhostChatDev/grok-bots-youtube-automation
 
-VERIFIED (from repo + this PR):
-- SQLite persistence (STUDIO_DATA_PATH): unchanged existing tables; new tables via migrations/add_avatar_project.sql install in empty DB (check_ci verified).
-- Approval invalidation logic: unchanged (not broken by new tables).
-- Demo-mode 409 guards: unchanged; existing tests pass.
-- Mock adapter contracts (createMock/Unconnected patterns): unchanged.
-- npm test: 21 pass (15 existing + 6 new), 0 fail.
-- .github/workflows/ghost-screenshots.yml: restored to repo version; not weakened.
+VERIFIED (tested, runs):
+- SQLite persistence (STUDIO_DATA_PATH) unchanged; IF NOT EXISTS migration; idempotent (exit 0 on re-run).
+- Avatar: src/avatar/identityProfile.js — 1 avatar, 5 outfit tags, AI disclosure.
+- Mock adapters labeled; unconnected adapters throw 503 (not fake success).
+- Safe-zone pipeline: src/ugc/safeZonePreview.js — 9:16 zones + SVG overlay + subtitle burn logic (mock until verified FFmpeg).
+- Demo-mode 409 + approval invalidation preserved (tests 13, 14 pass).
+- Migration script: node:sqlite DatabaseSync (repo engine 22.13+); exit codes 0/1/2.
+- UGC Kit (src/ugc/ugcKit.html): mobile-first 420px, hook/script builder, 10-19s timer (raw, NOT clamped), 9:16 preview SVG.
 
-NEW FILES ADDED (mock-first, clearly labeled):
-- src/avatar/identityProfile.js — 1 avatar (Jordan), 5 outfits, disclosure.
-- src/adapters/grokTrendAdapter.js + .mock.js — mock + 503 unconnected; endpoint NOT verified.
-- src/adapters/videoGenAdapter.js — mock (blocked) + 503 unconnected; provider contracts NOT verified.
-- src/ugc/safeZonePreview.js — 9:16 SVG preview + captionBurnPrep (10-19s sweet-spot reference labeled; no clamp on raw estimate); FFmpeg burn: 503 unverified.
-- src/ugc/ugcKit.html — mobile UGC Kit screen (hook/script builder, timer, preview overlay, disclosure); mock-only CTA.
-- migrations/add_avatar_project.sql — new SQLite tables (installed cleanly).
-- tests/ugc-pipeline.test.mjs — 6 focused tests.
-- UGC_PIPELINE_PR_SUMMARY.md — this document.
+MOCK / UNVERIFIED (503 / not_connected):
+- Grok/xAI trend endpoint: NO official endpoint verified (docs: https://docs.x.ai/ — must confirm live contract before real call). Mock adapter labeled; unconnected throws 503.
+- Video generation (HeyGen / OpenRouter / Ghost Media): model IDs (Avatar 6 Turbo / avatar-iv), cost/sec, 9:16 output NOT verified. Mock adapter: status 'blocked' + note naming missing verification.
+- FFmpeg subtitle burn: requires local FFmpeg + verified burn-in params; mock overlay shown.
+- Real publish APIs: YouTube Data v3, TikTok Content Posting, Instagram Graph — NOT verified; adapter returns 503 not_connected.
+- 10.1% hit-rate claim: REMOVED from UI note and PR (unverified external reference — no Pamba dataset confirmation in this repo).
 
-VERIFIED ENDPOINTS (must confirm before any real connection): NONE in this PR. Listed missing requirements per adapter (see PR summary): Grok/xAI endpoint + auth + schema; HeyGen/OpenRouter model ID + endpoint + cost/sec + 9:16 output; YouTube Data v3 / TikTok / Instagram official APIs; FFmpeg binary install.
+SECURITY / COMPLIANCE (intact):
+- API keys server-side (.env only; .env.example placeholders; never committed).
+- No scraping, browser automation, CAPTCHA bypass, provenance stripping.
+- AI disclosure in avatar format + preview SVG + caption note.
+- Global publish/reply pause + individual comment approval unchanged.
 
-MOCK / UNCONNECTED STATES (clear, never simulated as success):
-- grok mock: mode=mock, connected=false, results marked verified=false.
-- grok unconnected: throws 503 with exact missing-requirements message.
-- video mock: status=blocked, connected=false.
-- video unconnected: throws 503; no fake model IDs or prices.
-- safeZonePreview burnStatus: mock state; FFmpeg unverified noted.
-- ugcKit.html: "Mock mode — 503" badge; CTA shows mock result; disclosure visible.
+SCREENSOHOTS (see_app / check_ci):
+- Desktop / tablet / phone: studio dashboard, Create project, Mode & integrations (not-connected badges for Grok/video/FFmpeg/YouTube/IG/TikTok).
+- UGC Kit (src/ugc/ugcKit.html) NOT shown in those shots — page exists but not linked from main nav; separate browser visit needed at local server.
 
-SECURITY / COMPLIANCE (unchanged + extended):
-- Keys server-side only (.env); never committed.
-- No scraping, no automation bypass, no provenance stripping.
-- Publishing requires official APIs only.
-- AI disclosure included on avatar profile, preview SVG, ugcKit screen.
-- Simulated wallet unchanged (not real money).
-- No destructive change; no edit to existing SQLite schema (only new tables added).
+TESTS (npm test): 21 pass, 0 fail (existing 15 + new 6: avatar, disclosure, mock grok, mock video, safe-zone SVG, duration estimation).
 
-SCREENS / BROWSER:
-- Ghost Screenshots workflow passes (commit 4498608).
-- ugcKit.html is standalone; adapter/module logic covered by npm test 21/21.
+KNOWN LIMITS:
+- No user_id plumbing in UGC Kit (avatar static profile; full login/user plumbing out of scope — avatar_identity table has user_id PK ready for future connection).
+- No real provider endpoint connected; any paid call requires verified docs + user approval + cost display — returns 503.
+- UGC Kit separate browser-proof screenshot not yet included (need visit to /src/ugc/ugcKit.html locally).
+- Migration runs locally; production needs data/studio.sqlite backup before first run.
 
-KNOWN LIMITS / NEXT STEPS (not done — requires user's verification):
-1. Apply migration manually to existing STUDIO_DATA_PATH (or rely on new install).
-2. Read official Grok/xAI docs; confirm endpoint, auth, rate limits, schema → then switch adapter from 503.
-3. Read HeyGen / OpenRouter (or verified alternative) docs; confirm model ID, cost/sec, input format, async flow → then connect video adapter.
-4. Read YouTube Data v3 / TikTok / Instagram official docs → connect publish adapter.
-5. Confirm local FFmpeg binary → extend captionBurnPrep to real burn (only with user approval + cost shown).
-6. More integration tests for approval invalidation + full mock pipeline.
-7. DO NOT MERGE; leave draft PR #5 for review.
+NEXT STEPS (before any merge):
+1. Confirm xAI docs endpoint; verify input/auth/rate limits; replace mock.
+2. Confirm HeyGen/OpenRouter endpoint + model IDs + cost; verify 9:16 output; replace video mock.
+3. Confirm FFmpeg subtitle-burn params; wire real burn (approval + cost display).
+4. Confirm YouTube v3 OAuth, TikTok, IG Graph endpoints; wire real publish (approval + global pause).
+5. Link UGC Kit into nav; take browser screenshots at 390px; verify safe-zone overlay.
+6. Any hit-rate claim added back must be verified from official docs; currently removed (UNVERIFIED claim removed from UI).
 
-DOC LINKS REFERENCED (read live before connecting):
-- YouTube Data API v3: https://developers.google.com/youtube/v3
-- TikTok Content Posting API, Instagram Graph API: must confirm via official docs.
-- Grok/xAI, HeyGen/OpenRouter: mentioned in PDFs; NOT verified in this PR.
-- 10–19s sweet-spot: labeled as derived from external Pamba dataset reference; not invented.
+NOT MERGED (draft PR by design).

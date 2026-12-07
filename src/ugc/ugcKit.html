@@ -71,7 +71,7 @@ button{transition:transform .08s ease, filter .12s ease;}
   <div class="card">
     <h2>Hook + script builder</h2>
     <label for="hookText">Hook (top caption zone)</label>
-    <input id="hookText" placeholder="3-sec hook: problem / promise / shock" value="Stop scrolling — this fixes your hook rate">
+    <input id="hookText" placeholder="3-sec hook: problem / promise / shock" value="Stop scrolling — this fixes your hook rate" oninput="updateTimer()">
     <label for="scriptWords">Script (word count)</label>
     <textarea id="scriptWords" placeholder="Spoken words..." oninput="updateTimer()">This is the 48-word script. It is edited by a human. The avatar speaks it. The claim was verified before approval.</textarea>
     <div class="timer" aria-live="polite" aria-atomic="true">
@@ -132,18 +132,17 @@ function updateTimer(){
   const note = document.getElementById('timerNote');
   el.textContent = '~'+sec+'s';
   el.className = 'val ' + (sec>=10 && sec<=19 ? 'sweet' : 'over');
-  note.textContent = sec < 10 ? 'Under 10s — consider extending hook/scenario.' : (sec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot. 10.1% hit rate claim: UNVERIFIED — requires Pamba docs confirmation.');
+  note.textContent = sec < 10 ? 'Under 10s — consider extending hook/scenario.' : (sec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot. Hit-rate claims require verified provider docs — not sourced here.');
   document.getElementById('subtitleLine').textContent = document.getElementById('scriptWords').value.slice(0,90);
   document.getElementById('hookLine').textContent = document.getElementById('hookText').value.slice(0,60);
 }
 function runKit(){
   updateTimer();
-  // Mock-first: explicitly calls mock adapter structures (honest; no simulated success message).
-  // Mock-first: no live adapter call. Real adapter files (not wired):
-  // src/adapters/grokTrendAdapter.js · src/adapters/videoGenAdapter.js · src/adapters/publishAdapter.js
-  // All return 503 not_connected until verified provider contracts are in place.
+  // Mock-only preview: no adapter, DB, or user record is called or created here.
+  // Real adapters (grokTrendAdapter, videoGenAdapter, publishAdapter) remain 503/unverified.
+  // Avatar identity is a static demo profile (no user_id table plumbing in this scope).
   document.getElementById('publishStatus').textContent = 'Mock mode — adapter NOT connected. Grok trend endpoint unverified; video adapter unverified; publish APIs unverified. See PR doc.';
-  document.querySelector('.cta').textContent = 'Preview updated (mock only — no adapter called)';
+  document.querySelector('.cta').textContent = 'Preview updated (mock only — no adapter or DB called)';
 }
 updateTimer();
 </script>
