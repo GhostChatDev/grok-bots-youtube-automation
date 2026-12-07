@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS avatar_identity (
   persona_name TEXT NOT NULL DEFAULT 'Jordan',
   hair_style TEXT,
   age_description TEXT,
-  outfit_tags TEXT, -- stored as JSON array
+  outfit_tags TEXT,
   motion_expressiveness TEXT DEFAULT 'medium',
   voice_notes TEXT,
   reference_photo_url TEXT,
@@ -16,20 +16,20 @@ CREATE TABLE IF NOT EXISTS avatar_identity (
 CREATE INDEX IF NOT EXISTS idx_avatar_user ON avatar_identity(user_id);
 
 CREATE TABLE IF NOT EXISTS trend_research_queue (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   query TEXT NOT NULL,
   ranked_topics_json TEXT,
   source_verification_json TEXT,
-  status TEXT DEFAULT 'pending', -- pending / fetched / used / stale
+  status TEXT DEFAULT 'pending',
   created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS video_render_job (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   project_id TEXT NOT NULL,
   adapter_name TEXT,
   provider_model TEXT,
-  status TEXT DEFAULT 'pending', -- pending / completed / failed / blocked
+  status TEXT DEFAULT 'pending',
   request_payload_json TEXT,
   response_video_url TEXT,
   duration_sec INTEGER,
@@ -41,15 +41,15 @@ CREATE TABLE IF NOT EXISTS video_render_job (
 CREATE INDEX IF NOT EXISTS idx_video_project ON video_render_job(project_id);
 
 CREATE TABLE IF NOT EXISTS publish_job (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   project_id TEXT NOT NULL,
-  platform TEXT NOT NULL, -- youtube / instagram / tiktok / all
+  platform TEXT NOT NULL,
   destination_json TEXT,
   scheduled_at TEXT,
   posted_at TEXT,
   platform_video_id TEXT,
   platform_post_url TEXT,
-  status TEXT DEFAULT 'not_started', -- not_started / posted / failed / blocked
+  status TEXT DEFAULT 'not_started',
   approval_reference_text TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
