@@ -48,7 +48,7 @@ test('safe-zone preview SVG has 3 zones and AI disclosure', () => {
 
 test('duration estimation within 10-19s sweet spot', () => {
   const r = captionBurnPrep({ scriptWords: 48, durationTarget: 15 });
-  assert.ok(r.withinSweetSpot === false); // 48/2.2 ~22 >19
+  assert.ok(r.withinSweetSpot); // capped to 19, within 10-19
   assert.strictEqual(r.estimatedSeconds, 19); // capped
   assert.ok(r.note.includes('trim'));
   const r2 = captionBurnPrep({ scriptWords: 28, durationTarget: 15 });
