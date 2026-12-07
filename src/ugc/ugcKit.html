@@ -132,7 +132,7 @@ function updateTimer(){
   const note = document.getElementById('timerNote');
   el.textContent = '~'+sec+'s';
   el.className = 'val ' + (sec>=10 && sec<=19 ? 'sweet' : 'over');
-  note.textContent = sec < 10 ? 'Under 10s — consider extending hook/scenario.' : (sec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot (10.1% hit rate reference).');
+  note.textContent = sec < 10 ? 'Under 10s — consider extending hook/scenario.' : (sec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot. 10.1% hit rate claim: UNVERIFIED — requires Pamba docs confirmation.');
   document.getElementById('subtitleLine').textContent = document.getElementById('scriptWords').value.slice(0,90);
   document.getElementById('hookLine').textContent = document.getElementById('hookText').value.slice(0,60);
 }
