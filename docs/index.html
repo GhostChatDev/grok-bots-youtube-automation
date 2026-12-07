@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShortsDesk — UGC Kit (updated)</title>
+<style>:root{--bg:#0f0e14;--card:#17161c;--text:#f2f0ee;--muted:#a09e9a;--accent:#e65c4a;--border:#2a2830;--safe:#e65c4a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.45}
+header{padding:24px 24px 8px;display:flex;align-items:center;gap:12px}
+header h1{font-size:22px;letter-spacing:-.2px;font-weight:800}
+nav{padding:0 24px 20px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--muted);text-decoration:none;font-size:13px}
+nav a.active{color:var(--text);border-color:var(--accent);font-weight:600}
+.container{max-width:1120px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:260px 1fr;gap:24px}
+@media(max-width:860px){.container{grid-template-columns:1fr}}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+.card p{font-size:14px;color:var(--text)}
+main section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px 24px}
+main h2{font-size:20px;font-weight:800;margin-bottom:4px;letter-spacing:-.4px}
+.subtitle{font-size:14px;color:var(--muted);margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.grid-2{grid-template-columns:1fr}}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+input,textarea,select{width:100%;background:#0f0e14;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.badge{display:inline-block;background:#2a1f18;color:#f5b080;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.preview{position:relative;background:#0b0a0f;border:1px solid var(--border);border-radius:14px;aspect-ratio:9/16;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+.preview .hook{font-weight:800;font-size:28px;line-height:1.1;color:var(--text);margin-top:8px}
+.preview .safe{position:absolute;left:8px;right:8px;border:1px dashed rgba(255,255,255,.12);border-radius:6px;padding:6px;font-size:11px;color:#8a8682}
+.preview .safe-top{top:14px}
+.preview .safe-bottom{bottom:14px}
+.preview .disclosure{position:absolute;bottom:8px;left:8px;right:8px;font-size:10px;color:var(--muted);opacity:.9}
+.status-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.status-row .pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill-mock{background:#2a2316;color:#f0c070}
+.pill-503{background:#2a1816;color:#f08080}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style></head>
+<body>
+<header><span style="display:inline-block;width:28px;height:28px;background:var(--accent);border-radius:8px;color:#fff;font-weight:900;line-height:28px;text-align:center">S</span><h1>ShortsDesk <span style="font-weight:400;color:var(--muted);font-size:14px">by Grok bots</span></h1></header>
+<nav><a href="#" class="active">Workspace / Short workflow</a><a href="#">UGC Kit</a></nav>
+<div class="container">
+<aside>
+<div class="card">
+  <h2>Workspace</h2>
+  <p><a href="#" style="color:var(--text);font-weight:700;text-decoration:none;font-size:15px;display:block;margin:4px 0">Short workflow</a>
+  <a href="#" style="color:var(--text);font-weight:700;text-decoration:none;font-size:15px;display:block;margin:4px 0">UGC Kit</a></p>
+</div>
+<div class="card">
+  <h2>Format</h2>
+  <p>Vertical · 9:16</p>
+</div>
+<div class="card">
+  <h2>Target length</h2>
+  <p>8 seconds</p>
+  <p style="font-size:12px;color:var(--muted)">10–19s sweet spot (reference, unverified)</p>
+</div>
+<div class="card">
+  <h2>Publishing</h2>
+  <p>Manual only</p>
+</div>
+<div class="card">
+  <h2>Local mode</h2>
+  <p>The preview above shows your local workspace.</p>
+</div>
+</aside>
+<main>
+<section>
+  <h2>One idea. One great Short.</h2>
+  <p class="subtitle">Turn your business idea into a YouTube Short, step by step. Your bots have a plan. You stay in control.</p>
+  <div class="badge">Local planning workspace</div>
+  <h3 style="margin-top:22px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Your workflow</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Four steps from first idea to a review-ready draft.</p>
+  <div style="display:grid;gap:12px">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:36px;height:36px;background:var(--accent);border-radius:50%;color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px">01</span>
+      <div><strong style="font-size:15px">Write your brief</strong><div style="font-size:13px;color:var(--muted)">Tell the team about your business and idea.</div></div>
+      <span style="margin-left:auto;font-size:11px;color:#f08080;font-weight:700">In progress</span>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:36px;height:36px;background:#23222a;border-radius:50%;color:#f2f0ee;font-weight:900;display:grid;place-items:center;font-size:15px">02</span>
+      <div><strong style="font-size:15px">Plan your first frame</strong><div style="font-size:13px;color:var(--muted)">Describe the image that starts your Short.</div></div>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:700">To do</span>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:36px;height:36px;background:#23222a;border-radius:50%;color:#f2f0ee;font-weight:900;display:grid;place-items:center;font-size:15px">03</span>
+      <div><strong style="font-size:15px">Plan the motion</strong><div style="font-size:13px;color:var(--muted)">Bring your first frame to life.</div></div>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:700">To do</span>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:36px;height:36px;background:#23222a;border-radius:50%;color:#f2f0ee;font-weight:900;display:grid;place-items:center;font-size:15px">04</span>
+      <div><strong style="font-size:15px">Prepare your title pack</strong><div style="font-size:13px;color:var(--muted)">Get your draft ready for your review.</div></div>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:700">To do</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">UGC Kit — updated with pipeline state</h3>
+  <div class="grid-2" style="margin-top:10px">
+    <div>
+      <label for="hook">Hook (top zone)</label>
+      <input id="hook" value="One consistent avatar. Every short." placeholder="Top-safe hook text">
+      <label for="script" style="margin-top:12px">Script (10–19s sweet spot)</label>
+      <textarea id="script">This is Jordan — same face, same outfit tags. Script edited by a human. Verified claims only.</textarea>
+      <p class="note">Mock video adapter: 503 not_connected. No real render triggered. AI disclosure included.</p>
+    </div>
+    <div class="preview">
+      <div class="safe safe-top">TOP HOOK — safe zone</div>
+      <div style="font-size:11px;color:#8a8682;position:absolute;top:50%;transform:translateY(-50%);opacity:.8">Avatar: Jordan (promo-tee + 4 outfit tags)</div>
+      <div class="hook">One consistent avatar.<br>Every short.</div>
+      <div class="safe safe-bottom">BOTTOM SUB — subtitle-safe zone</div>
+      <div class="disclosure">AI disclosure included · Mock preview (not a real render)</div>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <span class="pill pill-mock">Mock adapter</span>
+    <span class="pill pill-503">Real endpoint: 503 not_connected</span>
+    <span style="margin-left:auto;font-size:12px;color:var(--muted);">Avatar / Grok / Video / Publish: all unverified · Keys server-side · Demo-mode 409 intact</span>
+  </div>
+  <p class="note"><strong>Verified in repo:</strong> SQLite persistence (STUDIO_DATA_PATH), approval invalidation, demo-mode 409, avatar profile (1 avatar + 5 outfit refs), mock adapters labeled, safe-zone preview SVG. <strong>Not verified / not connected:</strong> Grok/xAI endpoint, HeyGen/OpenRouter model IDs + cost, FFmpeg burn params, YouTube v3 / TikTok / IG Graph APIs. No price invented. No provenance stripped. No scraping.</p>
+</section>
+</main>
+</div>
+</body></html>
