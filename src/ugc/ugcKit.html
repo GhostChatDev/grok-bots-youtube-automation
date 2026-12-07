@@ -127,7 +127,7 @@ button{transition:transform .08s ease, filter .12s ease;}
 function wordCount(s){ return s.trim().split(/\s+/).filter(Boolean).length; }
 function updateTimer(){
   const words = wordCount(document.getElementById('scriptWords').value);
-  const sec = Math.min(Math.max(Math.round(words/2.2),10),19);
+  const sec = Math.round(words / 2.2); // raw estimated seconds; NOT clamped
   const el = document.getElementById('timerVal');
   const note = document.getElementById('timerNote');
   el.textContent = '~'+sec+'s';

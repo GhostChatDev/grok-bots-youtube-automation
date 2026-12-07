@@ -31,7 +31,7 @@ export function previewOverlaySvg({ hookText = '', subtitleText = '', avatarRef 
 
 export function captionBurnPrep({ scriptWords, durationTarget = 15 }) {
   // Duration estimation formula: derived from external Pamba dataset reference (labeled, not invented).
-  // Returns RAW estimated seconds; out-of-range scripts get real warnings (not clamped).
+  // Returns RAW estimated seconds; out-of-range scripts get real warnings (NOT clamped to 19).
   const rawSec = Math.round(scriptWords / 2.2);
   const estimatedSec = rawSec;
   const withinSweetSpot = estimatedSec >= 10 && estimatedSec <= 19;

@@ -46,12 +46,13 @@ test('safe-zone preview SVG has 3 zones and AI disclosure', () => {
   assert.ok(svg.includes('AI disclosure included'));
 });
 
-test('duration estimation within 10-19s sweet spot', () => {
+test('duration estimation returns raw seconds; 48-word script warns over 19s', () => {
   const r = captionBurnPrep({ scriptWords: 48, durationTarget: 15 });
-  assert.ok(r.withinSweetSpot); // capped to 19, within 10-19
-  assert.strictEqual(r.estimatedSeconds, 19); // capped to 19 (within sweet spot)
-  assert.ok(r.note.includes('Within 10-19'));
+  assert.strictEqual(r.estimatedSeconds, 22); // raw, not clamped
+  assert.strictEqual(r.withinSweetSpot, false);
+  assert.ok(r.note.includes('Over 19s'));
   const r2 = captionBurnPrep({ scriptWords: 28, durationTarget: 15 });
-  assert.strictEqual(r2.estimatedSeconds, 13);
-  assert.ok(r2.withinSweetSpot);
+  assert.strictEqual(r2.estimatedSeconds, 13); // 28/2.2 ≈ 12.7 → 13
+  assert.strictEqual(r2.withinSweetSpot, true);
+  assert.ok(r2.note.includes('Within 10-19'));
 });
