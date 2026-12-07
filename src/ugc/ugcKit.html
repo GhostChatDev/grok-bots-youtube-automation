@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UGC Kit — Ghost Video Studio</title>
+<style>
+:root{--bg:#f8f6f0;--surface:#fff;--ink:#1b1f3b;--accent:#e94560;--success:#45e99e;--muted:#6b6b7b;--line:#e6e2d6;--radius:14px;--shadow:0 8px 30px rgba(27,31,59,.06);}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.35;}
+.container{max-width:420px;margin:0 auto;padding:20px 14px 90px;}
+.header{margin-bottom:14px;}
+.header h1{font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.5px;}
+.header .sub{font-size:13px;color:var(--muted);}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(233,69,96,.08);color:var(--accent);font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid rgba(233,69,96,.16);margin-top:6px;}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.card h2{font-size:15px;font-weight:700;margin:0 0 10px;letter-spacing:-.2px;}
+.row{display:flex;gap:10px;margin-bottom:12px;}
+.col{flex:1;}
+label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:4px;}
+input,textarea,select{width:100%;padding:10px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--ink);outline:none;transition:border-color .12s;}
+input:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:vertical;min-height:72px;line-height:1.35;}
+.timer{display:flex;align-items:center;justify-content:space-between;background:#1b1f3b;color:#fff;border-radius:10px;padding:10px 14px;font-variant-numeric:tabular-nums;}
+.timer .val{font-size:22px;font-weight:700;letter-spacing:-.5px;}
+.timer .label{font-size:11px;color:#a8a6b6;text-transform:uppercase;letter-spacing:.5px;}
+.sweet{font-weight:600;color:var(--success);}
+.over{font-weight:600;color:var(--accent);}
+.preview{display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#f8f6f0;overflow:hidden;}
+.disclosure{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4;}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(27,31,59,.14);}
+.cta:hover{filter:brightness(1.05);}
+.cta:active{transform:scale(.985);}
+button{transition:transform .08s ease, filter .12s ease;}
+.section{margin-top:4px;}
+.status{font-size:12px;color:var(--muted);margin-top:6px;min-height:18px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>UGC Kit</h1>
+    <p class="sub">One consistent avatar • 10–19s sweet spot • 9:16 safe-zone preview</p>
+    <div class="badge">Mock mode — 503 for real generation / publish</div>
+  </div>
+
+  <div class="card">
+    <h2>Avatar identity</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">One avatar per user: reference photo + 5 outfit tags reused across every video.</p>
+    <div class="row">
+      <div class="col">
+        <label for="avatarName">Persona</label>
+        <input id="avatarName" value="Jordan" readonly style="background:#f2f0eb;cursor:default;">
+      </div>
+      <div class="col">
+        <label for="avatarAge">Age / vibe</label>
+        <input id="avatarAge" value="late 20s creator" readonly style="background:#f2f0eb;cursor:default;">
+      </div>
+    </div>
+    <label>Outfit tags (5)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+      <span style="font-size:11px;padding:3px 8px;background:#f2f0eb;border:1px solid var(--line);border-radius:999px;color:var(--ink);">street-casual</span>
+      <span style="font-size:11px;padding:3px 8px;background:#f2f0eb;border:1px solid var(--line);border-radius:999px;color:var(--ink);">studio-clean</span>
+      <span style="font-size:11px;padding:3px 8px;background:#f2f0eb;border:1px solid var(--line);border-radius:999px;color:var(--ink);">gym-casual</span>
+      <span style="font-size:11px;padding:3px 8px;background:#f2f0eb;border:1px solid var(--line);border-radius:999px;color:var(--ink);">evening-casual</span>
+      <span style="font-size:11px;padding:3px 8px;background:#f2f0eb;border:1px solid var(--line);border-radius:999px;color:var(--ink);">promo-tee</span>
+    </div>
+    <p class="disclosure">AI-generated avatar. Human-edited script. Verified product claims only.</p>
+  </div>
+
+  <div class="card">
+    <h2>Hook + script builder</h2>
+    <label for="hookText">Hook (top caption zone)</label>
+    <input id="hookText" placeholder="3-sec hook: problem / promise / shock" value="Stop scrolling — this fixes your hook rate">
+    <label for="scriptWords">Script (word count)</label>
+    <textarea id="scriptWords" placeholder="Spoken words..." oninput="updateTimer()">This is the 48-word script. It is edited by a human. The avatar speaks it. The claim was verified before approval.</textarea>
+    <div class="timer" aria-live="polite" aria-atomic="true">
+      <span class="label">Estimated duration</span>
+      <span id="timerVal" class="val sweet">~22s</span>
+      <span id="timerNote" style="font-size:11px;color:#a8a6b6;">Over 19s — trim</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Safe-zone preview (9:16)</h2>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">Mock overlay — real subtitle burn requires verified FFmpeg + user approval (503).</p>
+    <svg id="safeZoneSvg" class="preview" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" style="width:100%;height:auto;display:block;background:#f8f6f0;">
+      <rect width="1080" height="1920" fill="#f8f6f0"/>
+      <!-- zones -->
+      <rect x="0" y="0" width="1080" height="360" fill="rgba(233,69,96,0.08)" stroke="#e94560" stroke-width="2"/>
+      <rect x="0" y="1460" width="1080" height="460" fill="rgba(69,233,158,0.08)" stroke="#45e99e" stroke-width="2"/>
+      <text x="540" y="32" text-anchor="middle" font-size="24" fill="#e94560" font-weight="700">TOP HOOK ZONE</text>
+      <text x="540" y="1492" text-anchor="middle" font-size="24" fill="#1b7e4f" font-weight="700">BOTTOM SUB SAFE</text>
+      <!-- hook -->
+      <text id="hookLine" x="540" y="180" text-anchor="middle" font-size="36" fill="#1b1f3b" font-weight="bold">Stop scrolling — this fixes your hook rate</text>
+      <!-- subtitle -->
+      <text id="subtitleLine" x="540" y="1692" text-anchor="middle" font-size="28" fill="#1b1f3b"></text>
+      <text x="540" y="1896" text-anchor="middle" font-size="14" fill="#666">9:16 safe-zone preview (mock) — AI disclosure included</text>
+    </svg>
+    <p style="font-size:11px;color:#b0b0aa;margin:6px 0 0;">Hook zone 0–360px • Main 360–1460px • Subtitle-safe 1460–1920px</p>
+  </div>
+
+  <div class="card">
+    <h2>Publish prep</h2>
+    <div class="row">
+      <div class="col">
+        <label>Platforms</label>
+        <select id="platforms" style="font-size:13px;">
+          <option>YouTube Shorts + IG + TikTok</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Approval state</label>
+        <input value="Not approved" readonly style="background:#f2f0eb;cursor:default;font-size:13px;">
+      </div>
+    </div>
+    <p class="status" id="publishStatus">Mock adapter: real publish APIs (YouTube Data v3 / TikTok Content Posting / IG Graph) unverified — returns 503 not_connected.</p>
+  </div>
+
+  <button class="cta" onclick="runKit()" aria-label="Generate UGC preview (mock only)">
+    Generate preview (mock)
+  </button>
+  <p style="font-size:11px;color:#b0b0aa;margin-top:8px;">This is a mock preview. A real paid render or publish requires verified provider contracts, user approval, and server-side keys.</p>
+</div>
+
+<script>
+function wordCount(s){ return s.trim().split(/\s+/).filter(Boolean).length; }
+function updateTimer(){
+  const words = wordCount(document.getElementById('scriptWords').value);
+  const sec = Math.min(Math.max(Math.round(words/2.2),10),19);
+  const el = document.getElementById('timerVal');
+  const note = document.getElementById('timerNote');
+  el.textContent = '~'+sec+'s';
+  el.className = 'val ' + (sec>=10 && sec<=19 ? 'sweet' : 'over');
+  note.textContent = sec < 10 ? 'Under 10s — consider extending hook/scenario.' : (sec > 19 ? 'Over 19s — trim for short-form retention.' : 'Within 10-19s sweet spot (10.1% hit rate reference).');
+  document.getElementById('subtitleLine').textContent = document.getElementById('scriptWords').value.slice(0,90);
+  document.getElementById('hookLine').textContent = document.getElementById('hookText').value.slice(0,60);
+}
+function runKit(){
+  updateTimer();
+  document.getElementById('publishStatus').textContent = 'Mock: adapter returned 503 not_connected — verify provider endpoint before connecting.';
+  document.querySelector('.cta').textContent = 'Preview updated (mock only)';
+}
+updateTimer();
+</script>
+</body>
+</html>
