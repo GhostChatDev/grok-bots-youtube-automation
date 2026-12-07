@@ -1,5 +1,5 @@
 name: Ghost Screenshots
-# ghost-screenshots v5 (Ghost Code replaces this file only with the same or a newer version)
+# ghost-screenshots v6 (Ghost Code replaces this file only with the same or a newer version)
 on:
   push:
   workflow_dispatch:
@@ -99,15 +99,22 @@ jobs:
             fi
           fi
           if [ "$d" = "supabase/migrations" ]; then
-            $PSQL <<'GHOST_AUTH' >/dev/null
+            $PSQL <<'GHOST_AUTH' >/dev/null || { echo "CHECK FAILED: the check's own Supabase stand-ins (auth, storage, roles) did not install. This is not in your change files."; exit 1; }
           create schema if not exists auth;
-          create table if not exists auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now());
+          create schema if not exists extensions;
+          create schema if not exists storage;
+          create table if not exists auth.users (id uuid primary key, email text, phone text, raw_user_meta_data jsonb, raw_app_meta_data jsonb, email_confirmed_at timestamptz, last_sign_in_at timestamptz, created_at timestamptz default now(), updated_at timestamptz default now());
           create or replace function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
           create or replace function auth.role() returns text language sql stable as $f$ select nullif(current_setting('request.jwt.claim.role', true), '') $f$;
           create or replace function auth.jwt() returns jsonb language sql stable as $f$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $f$;
           do $r$ begin create role anon nologin; exception when duplicate_object then null; end $r$;
           do $r$ begin create role authenticated nologin; exception when duplicate_object then null; end $r$;
           do $r$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $r$;
+          create table if not exists storage.buckets (id text primary key, name text not null, owner uuid, public boolean default false, file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now(), updated_at timestamptz default now());
+          create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, owner uuid, metadata jsonb, created_at timestamptz default now(), updated_at timestamptz default now());
+          create or replace function storage.foldername(name text) returns text[] language sql immutable as $f$ select case when position('/' in name) = 0 then '{}'::text[] else (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] end $f$;
+          create or replace function storage.filename(name text) returns text language sql immutable as $f$ select (string_to_array(name, '/'))[array_length(string_to_array(name, '/'), 1)] $f$;
+          create or replace function storage.extension(name text) returns text language sql immutable as $f$ select case when name like '%.%' then (string_to_array(name, '.'))[array_length(string_to_array(name, '.'), 1)] else '' end $f$;
           GHOST_AUTH
           fi
           $PSQL <<'GHOST_SEED' >/dev/null
@@ -276,11 +283,11 @@ jobs:
           for b in $(ls "$base"/*.sql | sort); do
             name="$(basename "$b")"
             if [ ! -f "$d/$name" ]; then
-              echo "FAIL: $d/$name is on the main branch and this change deletes it. A database that already installed it still has what it made; the files no longer say so. Keep the file, and undo what it did in a new file."
+              echo "FAIL: $d/$name is on the main branch and this change deletes it. A database that already installed it still has what it made; the files no longer say so. Keep the file, and undo what it did in a new file. If you did not touch this file, your branch is probably behind the main branch (someone added or changed it after your branch was made). Do not re-create or renumber it: call merge_main, then check_ci again."
               echo "::error::$d/$name was deleted but is already installed on live databases"
               bad=1
             elif ! cmp -s "$b" "$d/$name"; then
-              echo "FAIL: $d/$name is already on the main branch and this change edits it. A database that already installed it will never get the edit (each file is installed once), so the live database and a new one end up different. Leave it as it is on main and put the change in a new file with the next number."
+              echo "FAIL: $d/$name is already on the main branch and this change edits it. A database that already installed it will never get the edit (each file is installed once), so the live database and a new one end up different. Leave it as it is on main and put the change in a new file with the next number. If you did not touch this file, your branch is probably behind the main branch (someone added or changed it after your branch was made). Do not re-create or renumber it: call merge_main, then check_ci again."
               echo "::error file=$d/$name::edited after it was installed: put the change in a new file"
               bad=1
             fi
@@ -291,7 +298,7 @@ jobs:
             name="$(basename "$f")"
             [ -f "$base/$name" ] && continue
             if [ "$(printf '%s\n%s\n' "$name" "$last" | sort | head -1)" = "$name" ]; then
-              echo "FAIL: the new file $d/$name comes before $last, which is already on the main branch. A new database runs it first; a live one already has $last and runs it after (or not at all). Give it a number after $last."
+              echo "FAIL: the new file $d/$name comes before $last, which is already on the main branch. A new database runs it first; a live one already has $last and runs it after (or not at all). Give it a number after $last. If your branch is behind the main branch (someone added $last after your branch was made), call merge_main first, then number it after the newest file there."
               echo "::error file=$d/$name::numbered before $last, which is already installed"
               bad=1
             fi
@@ -300,15 +307,22 @@ jobs:
           [ $bad -eq 1 ] && exit 1
           if [ -z "$new" ]; then echo "Upgrade check: no new database change files in this commit."; exit 0; fi
           if [ "$d" = "supabase/migrations" ]; then
-            $PSQL_UP <<'GHOST_AUTH' >/dev/null
+            $PSQL_UP <<'GHOST_AUTH' >/dev/null || { echo "CHECK FAILED: the check's own Supabase stand-ins (auth, storage, roles) did not install. This is not in your change files."; exit 1; }
           create schema if not exists auth;
-          create table if not exists auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now());
+          create schema if not exists extensions;
+          create schema if not exists storage;
+          create table if not exists auth.users (id uuid primary key, email text, phone text, raw_user_meta_data jsonb, raw_app_meta_data jsonb, email_confirmed_at timestamptz, last_sign_in_at timestamptz, created_at timestamptz default now(), updated_at timestamptz default now());
           create or replace function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
           create or replace function auth.role() returns text language sql stable as $f$ select nullif(current_setting('request.jwt.claim.role', true), '') $f$;
           create or replace function auth.jwt() returns jsonb language sql stable as $f$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $f$;
           do $r$ begin create role anon nologin; exception when duplicate_object then null; end $r$;
           do $r$ begin create role authenticated nologin; exception when duplicate_object then null; end $r$;
           do $r$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $r$;
+          create table if not exists storage.buckets (id text primary key, name text not null, owner uuid, public boolean default false, file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now(), updated_at timestamptz default now());
+          create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, owner uuid, metadata jsonb, created_at timestamptz default now(), updated_at timestamptz default now());
+          create or replace function storage.foldername(name text) returns text[] language sql immutable as $f$ select case when position('/' in name) = 0 then '{}'::text[] else (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] end $f$;
+          create or replace function storage.filename(name text) returns text language sql immutable as $f$ select (string_to_array(name, '/'))[array_length(string_to_array(name, '/'), 1)] $f$;
+          create or replace function storage.extension(name text) returns text language sql immutable as $f$ select case when name like '%.%' then (string_to_array(name, '.'))[array_length(string_to_array(name, '.'), 1)] else '' end $f$;
           GHOST_AUTH
           fi
           m=0

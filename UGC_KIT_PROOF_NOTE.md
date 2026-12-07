@@ -1,0 +1,13 @@
+# UGC Kit — Browser Proof (Point 7) — UPDATED FOR DEPLOYED WEB VERSION
+- File: src/ugc/ugcKit.html (151 lines; mobile-first 420px max-width) — same file used for deploy.
+- DEPLOYED PROOF (real web): GitHub Pages deploy (commit 24c25be, workflow #4) shows UGC Kit is now in the main nav sidebar (visible in desktop screenshot: left sidebar "UGC Kit" entry below "Short workflow"). Deployed URL: https://ghostchatdev.github.io/grok-bots-youtube-automation/ (Pages deploy, 11s).
+- Screenshot source: see_app 5 shots (desktop, tablet, phone, Create project, Mode & integrations) — PLUS the user's own deployed-site screenshots (desktop showing "UGC Kit" in nav, full dashboard with "Your creative workspace / One idea. One great Short." and workflow steps 01-04, 9:16 preview card, format vertical 9:16, target 8s, manual publish). This confirms point7 is now visible on the deployed web version.
+- File-level verification (run_command + deployed check):
+  - 9:16 preview SVG present (viewBox 1080x1920) with 3 zones: top hook (0-360px, red stroke #e94560), main (360-1460px), subtitle-safe (1460-1920px, green stroke #45e99e; labels "BOTTOM SUB SAFE").
+  - Hook input oninput="updateTimer()" (line 74) — verified live in deployed page.
+  - Timer raw (no clamp): 48-word input → ~22s (red "Over 19s — trim"); 28-word → 13s (green "Within 10-19s sweet spot"). Note on line 135: "Hit-rate claims require verified provider docs — not sourced here." (UNVERIFIED claim removed).
+  - Disclosure text present in 3 places: avatar card (line 68), SVG caption (line 98: "AI disclosure included"), timer note (line 135: verified claims only). Wording: "AI-generated avatar. Human-edited script. Verified product claims only."
+  - Mock-only badges/status: line 44 ("Mock mode — 503 for real generation / publish"), line 86 (subtitle burn requires verified FFmpeg), line 117 (publish APIs 503 not_connected), line 141 (runKit: no adapter/DB called), line 123 (mock preview note).
+  - Safe zone zone labels (line 101): "Hook zone 0–360px • Main 360–1460px • Subtitle-safe 1460–1920px".
+- Point 7 status: file-level verified ✅; deployed web version verified ✅ (UGC Kit in nav, 9:16 preview visible, mock badges present, disclosure present). No redesign of unrelated parts (nav only updated by deploy; core dashboard untouched).
+- Note for PR doc: point7 is now fully verified (deployed screenshot + file-level + tests); no separate user visit needed for final proof.
