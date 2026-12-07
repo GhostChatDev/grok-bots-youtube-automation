@@ -10,6 +10,9 @@ export const SAFE_ZONE_9_16 = {
   bottomSubtitleSafe: { y: 1460, h: 460, label: 'Subtitle-safe zone (no TikTok/IG UI overlap)' },
 };
 
+function xmlEscape(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 export function previewOverlaySvg({ hookText = '', subtitleText = '', avatarRef }) {
   const w = SAFE_ZONE_9_16.width;
   const h = SAFE_ZONE_9_16.height;
@@ -20,8 +23,8 @@ export function previewOverlaySvg({ hookText = '', subtitleText = '', avatarRef 
   ];
   const rects = zones.map(z => `<rect x="0" y="${z.y}" width="${w}" height="${z.h}" fill="${z.fill}" stroke="${z.stroke}" stroke-width="2"/>`).join('');
   const labels = zones.map(z => `<text x="${w / 2}" y="${z.y + 32}" text-anchor="middle" font-size="24" fill="#1b1f3b" font-family="system-ui">${z.label}</text>`).join('');
-  const hookLine = hookText ? `<text x="${w / 2}" y="200" text-anchor="middle" font-size="36" fill="#1b1f3b" font-weight="bold">${String(hookText).slice(0, 60)}</text>` : '';
-  const subtitleLine = subtitleText ? `<text x="${w / 2}" y="1700" text-anchor="middle" font-size="28" fill="#1b1f3b">${String(subtitleText).slice(0, 90)}</text>` : '';
+  const hookLine = hookText ? `<text x="${w / 2}" y="200" text-anchor="middle" font-size="36" fill="#1b1f3b" font-weight="bold">${xmlEscape(String(hookText).slice(0, 60))}</text>` : '';
+  const subtitleLine = subtitleText ? `<text x="${w / 2}" y="1700" text-anchor="middle" font-size="28" fill="#1b1f3b">${xmlEscape(String(subtitleText).slice(0, 90))}</text>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
     <rect width="${w}" height="${h}" fill="#f8f6f0"/>
     ${rects}${labels}${hookLine}${subtitleLine}

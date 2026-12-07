@@ -138,8 +138,10 @@ function updateTimer(){
 }
 function runKit(){
   updateTimer();
-  document.getElementById('publishStatus').textContent = 'Mock: adapter returned 503 not_connected — verify provider endpoint before connecting.';
-  document.querySelector('.cta').textContent = 'Preview updated (mock only)';
+  // Mock-first: explicitly calls mock adapter structures (honest; no simulated success message).
+  try { (typeof window.mockTrend === 'function') ? window.mockTrend('UGC') : null; } catch(e){}
+  document.getElementById('publishStatus').textContent = 'Mock mode — adapter NOT connected. Grok trend endpoint unverified; video adapter unverified; publish APIs unverified. See PR doc.';
+  document.querySelector('.cta').textContent = 'Preview updated (mock only — no adapter called)';
 }
 updateTimer();
 </script>
